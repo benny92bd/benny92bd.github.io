@@ -182,6 +182,31 @@
             margin-bottom: 4px;
         }
 
+        .cuisine-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .cuisine-chip-btn {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #c2410c;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .cuisine-chip-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
         .ban-chip {
             background: #fef2f2;
             border-color: #fecaca;
@@ -231,6 +256,19 @@
             text-transform: uppercase;
             letter-spacing: 0.03em;
             margin-bottom: 0.25rem;
+        }
+
+        .cuisine-badge {
+            display: inline-block;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 4px;
+            vertical-align: middle;
         }
 
         .source-badge {
@@ -430,14 +468,24 @@
 <!-- Search Tab -->
 <div id="search-tab" class="content-section">
     <div class="card">
-        <h3 style="margin-top:0;">Search by Ingredients</h3>
+        <h3 style="margin-top:0; margin-bottom: 0.25rem;">Search Recipes, Cuisines &amp; Ingredients</h3>
+        <p class="helper-text">Search by dish name (e.g. carbonara, curry), cuisine (e.g. Italian, Thai, Mexican), or ingredients (e.g. chicken, garlic).</p>
         <div class="controls">
-            <input type="text" id="ingredientSearch" placeholder="e.g. chicken, rice, garlic..." onkeyup="if(event.key==='Enter') searchRecipes()">
+            <input type="text" id="ingredientSearch" placeholder="Recipe, cuisine, or ingredients..." onkeyup="if(event.key==='Enter') searchRecipes()">
             <button class="btn" style="width: auto;" onclick="searchRecipes()">Search Vault</button>
         </div>
+        <div class="cuisine-chips">
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Italian')">🇮🇹 Italian</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('British')">🇬🇧 British</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Indian')">🇮🇳 Indian</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Thai')">🇹🇭 Thai</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Mexican')">🇲🇽 Mexican</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Chinese')">🇨🇳 Chinese</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Mediterranean')">🫒 Mediterranean</button>
+        </div>
         <div class="btn-row" style="margin-bottom: 0.75rem;">
-            <button class="btn btn-ai" id="aiSearchBtn" onclick="generateRecipesFromIngredients()">✨ Generate 3 AI / Online Ideas</button>
-            <button class="btn" style="background:#0284c7;" onclick="searchTheMealDB()">🌐 Search TheMealDB</button>
+            <button class="btn btn-ai" id="aiSearchBtn" onclick="generateRecipesFromSearch()">✨ Generate 3 AI / Online Ideas</button>
+            <button class="btn" style="background:#0284c7;" onclick="searchTheMealDB()">🌐 Search Online (TheMealDB)</button>
         </div>
         <div id="external-links"></div>
     </div>
@@ -468,6 +516,7 @@
     <div class="card">
         <h3 style="margin-top: 0;">Import Recipe</h3>
         <input type="text" id="importName" placeholder="Recipe Name" style="width: 100%; margin-bottom: 0.5rem; box-sizing: border-box;">
+        <input type="text" id="importCuisine" placeholder="Cuisine (e.g. Italian, Indian, Mexican)" style="width: 100%; margin-bottom: 0.5rem; box-sizing: border-box;">
         <div class="controls">
             <select id="importBudget">
                 <option value="broke">£ Broke</option>
@@ -489,54 +538,54 @@
 <script>
     const RECIPE_VAULT = [
         // Broke + Lazy
-        { id: 1, name: "Pesto Pasta", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 500, ingredients: ["pasta", "pesto", "cheese"], instructions: "Boil pasta, drain, stir in pesto and top with grated cheese." },
-        { id: 2, name: "Quick Veggie Stir Fry", effort: "lazy", budget: "broke", diet: "vegan", calories: 450, ingredients: ["noodles", "mixed veg", "soy sauce"], instructions: "Stir-fry mixed veg for 4 mins, toss in straight-to-wok noodles and soy sauce." },
-        { id: 3, name: "Cheese & Herb Omelette", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 400, ingredients: ["eggs", "cheese", "butter"], instructions: "Whisk 3 eggs, cook in buttered pan, fold over grated cheese." },
-        { id: 4, name: "10-Minute Chickpea Curry", effort: "lazy", budget: "broke", diet: "vegan", calories: 520, ingredients: ["chickpeas", "curry paste", "coconut milk", "microwave rice"], instructions: "Simmer chickpeas with curry paste and coconut milk for 8 mins. Serve with rice." },
-        { id: 5, name: "Loaded Jacket Potato", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 480, ingredients: ["baking potato", "baked beans", "cheese"], instructions: "Microwave potato for 8–10 mins until soft, top with hot beans and cheese." },
-        { id: 6, name: "Tuna Sweetcorn Wraps", effort: "lazy", budget: "broke", diet: "any", calories: 430, ingredients: ["tuna", "sweetcorn", "mayo", "tortilla wraps"], instructions: "Mix tuna, sweetcorn, and mayo. Spoon into wraps and roll up." },
-        { id: 23, name: "Beans on Cheesy Toast", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 440, ingredients: ["bread", "baked beans", "cheddar cheese", "butter"], instructions: "Toast bread, melt cheddar under the grill, and spoon hot baked beans over the top." },
-        { id: 24, name: "Spicy Peanut Noodles", effort: "lazy", budget: "broke", diet: "vegan", calories: 490, ingredients: ["instant noodles", "peanut butter", "soy sauce", "sriracha"], instructions: "Boil noodles, reserve a splash of water, and whisk with peanut butter, soy sauce, and sriracha." },
+        { id: 1, name: "Pesto Pasta", cuisine: "Italian", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 500, ingredients: ["pasta", "pesto", "cheese"], instructions: "Boil pasta, drain, stir in pesto and top with grated cheese." },
+        { id: 2, name: "Quick Veggie Stir Fry", cuisine: "Chinese", effort: "lazy", budget: "broke", diet: "vegan", calories: 450, ingredients: ["noodles", "mixed veg", "soy sauce"], instructions: "Stir-fry mixed veg for 4 mins, toss in straight-to-wok noodles and soy sauce." },
+        { id: 3, name: "Cheese & Herb Omelette", cuisine: "French", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 400, ingredients: ["eggs", "cheese", "butter"], instructions: "Whisk 3 eggs, cook in buttered pan, fold over grated cheese." },
+        { id: 4, name: "10-Minute Chickpea Curry", cuisine: "Indian", effort: "lazy", budget: "broke", diet: "vegan", calories: 520, ingredients: ["chickpeas", "curry paste", "coconut milk", "microwave rice"], instructions: "Simmer chickpeas with curry paste and coconut milk for 8 mins. Serve with rice." },
+        { id: 5, name: "Loaded Jacket Potato", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 480, ingredients: ["baking potato", "baked beans", "cheese"], instructions: "Microwave potato for 8–10 mins until soft, top with hot beans and cheese." },
+        { id: 6, name: "Tuna Sweetcorn Wraps", cuisine: "British", effort: "lazy", budget: "broke", diet: "any", calories: 430, ingredients: ["tuna", "sweetcorn", "mayo", "tortilla wraps"], instructions: "Mix tuna, sweetcorn, and mayo. Spoon into wraps and roll up." },
+        { id: 23, name: "Beans on Cheesy Toast", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 440, ingredients: ["bread", "baked beans", "cheddar cheese", "butter"], instructions: "Toast bread, melt cheddar under the grill, and spoon hot baked beans over the top." },
+        { id: 24, name: "Spicy Peanut Noodles", cuisine: "Asian", effort: "lazy", budget: "broke", diet: "vegan", calories: 490, ingredients: ["instant noodles", "peanut butter", "soy sauce", "sriracha"], instructions: "Boil noodles, reserve a splash of water, and whisk with peanut butter, soy sauce, and sriracha." },
 
         // Broke + Extra Time
-        { id: 7, name: "Slow-Simmered Bean Chili", effort: "extra", budget: "broke", diet: "vegan", calories: 510, ingredients: ["kidney beans", "chopped tomatoes", "onion", "chili powder", "rice"], instructions: "Fry onion and spices, simmer with beans and tomatoes for 25 mins. Serve over rice." },
-        { id: 8, name: "Homemade Lentil Dhal", effort: "extra", budget: "broke", diet: "vegan", calories: 470, ingredients: ["red lentils", "onion", "garlic", "turmeric", "naan bread"], instructions: "Simmer rinsed lentils with sautéed onion, garlic, and turmeric for 25 mins." },
-        { id: 9, name: "Crispy Egg Fried Rice", effort: "extra", budget: "broke", diet: "vegetarian", calories: 540, ingredients: ["rice", "eggs", "peas", "spring onions", "soy sauce"], instructions: "Cook rice, stir-fry in a hot wok with scrambled egg, peas, soy sauce, and spring onions." },
-        { id: 25, name: "Roasted Veg & Herb Couscous", effort: "extra", budget: "broke", diet: "vegan", calories: 460, ingredients: ["courgette", "red onion", "peppers", "couscous", "vegetable stock"], instructions: "Roast chopped veg for 25 mins, fluff couscous with hot stock, and toss together." },
-        { id: 26, name: "Shakshuka Baked Eggs", effort: "extra", budget: "broke", diet: "vegetarian", calories: 430, ingredients: ["chopped tomatoes", "eggs", "garlic", "cumin", "crusty bread"], instructions: "Simmer spiced tomatoes for 15 mins, crack eggs into wells, cover until set, and serve with bread." },
+        { id: 7, name: "Slow-Simmered Bean Chili", cuisine: "Mexican", effort: "extra", budget: "broke", diet: "vegan", calories: 510, ingredients: ["kidney beans", "chopped tomatoes", "onion", "chili powder", "rice"], instructions: "Fry onion and spices, simmer with beans and tomatoes for 25 mins. Serve over rice." },
+        { id: 8, name: "Homemade Lentil Dhal", cuisine: "Indian", effort: "extra", budget: "broke", diet: "vegan", calories: 470, ingredients: ["red lentils", "onion", "garlic", "turmeric", "naan bread"], instructions: "Simmer rinsed lentils with sautéed onion, garlic, and turmeric for 25 mins." },
+        { id: 9, name: "Crispy Egg Fried Rice", cuisine: "Chinese", effort: "extra", budget: "broke", diet: "vegetarian", calories: 540, ingredients: ["rice", "eggs", "peas", "spring onions", "soy sauce"], instructions: "Cook rice, stir-fry in a hot wok with scrambled egg, peas, soy sauce, and spring onions." },
+        { id: 25, name: "Roasted Veg & Herb Couscous", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegan", calories: 460, ingredients: ["courgette", "red onion", "peppers", "couscous", "vegetable stock"], instructions: "Roast chopped veg for 25 mins, fluff couscous with hot stock, and toss together." },
+        { id: 26, name: "Shakshuka Baked Eggs", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegetarian", calories: 430, ingredients: ["chopped tomatoes", "eggs", "garlic", "cumin", "crusty bread"], instructions: "Simmer spiced tomatoes for 15 mins, crack eggs into wells, cover until set, and serve with bread." },
 
         // Normal + Lazy
-        { id: 10, name: "Gnocchi with Tomato & Mozzarella", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 560, ingredients: ["gnocchi", "pasta sauce", "mozzarella"], instructions: "Pan-fry or boil gnocchi for 3 mins, toss with heated pasta sauce and torn mozzarella." },
-        { id: 11, name: "Teriyaki Salmon & Microwave Rice", effort: "lazy", budget: "normal", diet: "gluten-free", calories: 580, ingredients: ["salmon fillets", "teriyaki sauce", "microwave rice", "tenderstem broccoli"], instructions: "Air-fry or pan-sear salmon glazed in teriyaki for 10 mins; steam broccoli and heat rice." },
-        { id: 12, name: "Halloumi & Peppers Fajitas", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 610, ingredients: ["halloumi", "bell peppers", "fajita seasoning", "tortilla wraps"], instructions: "Fry sliced halloumi and peppers with fajita spice for 8 mins; serve in warm wraps." },
-        { id: 13, name: "Prawn & Garlic Spaghetti", effort: "lazy", budget: "normal", diet: "any", calories: 530, ingredients: ["spaghetti", "king prawns", "garlic", "chili flakes", "olive oil"], instructions: "Boil spaghetti; fry prawns in olive oil, garlic, and chili for 3 mins, then toss together." },
-        { id: 27, name: "Crispy Chicken Caesar Wraps", effort: "lazy", budget: "normal", diet: "any", calories: 570, ingredients: ["breaded chicken goujons", "tortilla wraps", "romaine lettuce", "caesar dressing", "parmesan"], instructions: "Air-fry or bake goujons for 12 mins, slice, and wrap with lettuce, parmesan, and dressing." },
-        { id: 28, name: "Pesto & Sundried Tomato Tortellini", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 550, ingredients: ["fresh tortellini", "green pesto", "sundried tomatoes", "spinach"], instructions: "Boil tortellini for 3 mins, drain, and toss with pesto, sundried tomatoes, and wilted spinach." },
+        { id: 10, name: "Gnocchi with Tomato & Mozzarella", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 560, ingredients: ["gnocchi", "pasta sauce", "mozzarella"], instructions: "Pan-fry or boil gnocchi for 3 mins, toss with heated pasta sauce and torn mozzarella." },
+        { id: 11, name: "Teriyaki Salmon & Microwave Rice", cuisine: "Japanese", effort: "lazy", budget: "normal", diet: "gluten-free", calories: 580, ingredients: ["salmon fillets", "teriyaki sauce", "microwave rice", "tenderstem broccoli"], instructions: "Air-fry or pan-sear salmon glazed in teriyaki for 10 mins; steam broccoli and heat rice." },
+        { id: 12, name: "Halloumi & Peppers Fajitas", cuisine: "Mexican", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 610, ingredients: ["halloumi", "bell peppers", "fajita seasoning", "tortilla wraps"], instructions: "Fry sliced halloumi and peppers with fajita spice for 8 mins; serve in warm wraps." },
+        { id: 13, name: "Prawn & Garlic Spaghetti", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "any", calories: 530, ingredients: ["spaghetti", "king prawns", "garlic", "chili flakes", "olive oil"], instructions: "Boil spaghetti; fry prawns in olive oil, garlic, and chili for 3 mins, then toss together." },
+        { id: 27, name: "Crispy Chicken Caesar Wraps", cuisine: "American", effort: "lazy", budget: "normal", diet: "any", calories: 570, ingredients: ["breaded chicken goujons", "tortilla wraps", "romaine lettuce", "caesar dressing", "parmesan"], instructions: "Air-fry or bake goujons for 12 mins, slice, and wrap with lettuce, parmesan, and dressing." },
+        { id: 28, name: "Pesto & Sundried Tomato Tortellini", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 550, ingredients: ["fresh tortellini", "green pesto", "sundried tomatoes", "spinach"], instructions: "Boil tortellini for 3 mins, drain, and toss with pesto, sundried tomatoes, and wilted spinach." },
 
         // Normal + Extra Time
-        { id: 14, name: "Classic Spaghetti Carbonara", effort: "extra", budget: "normal", diet: "any", calories: 650, ingredients: ["spaghetti", "bacon lardons", "eggs", "parmesan"], instructions: "Boil pasta, crisp bacon, toss off-heat with beaten egg and parmesan using pasta water." },
-        { id: 15, name: "Caprese Baked Chicken", effort: "extra", budget: "normal", diet: "gluten-free", calories: 550, ingredients: ["chicken breast", "mozzarella", "cherry tomatoes", "pesto", "baby potatoes"], instructions: "Bake chicken topped with pesto, tomatoes, and mozzarella for 25 mins alongside roasted potatoes." },
-        { id: 16, name: "Thai Green Chicken Curry", effort: "extra", budget: "normal", diet: "gluten-free", calories: 620, ingredients: ["chicken breast", "thai green curry paste", "coconut milk", "sugar snap peas", "jasmine rice"], instructions: "Fry curry paste, simmer diced chicken in coconut milk for 15 mins, add veg and serve with rice." },
-        { id: 29, name: "Honey Mustard Sausage Traybake", effort: "extra", budget: "normal", diet: "gluten-free", calories: 640, ingredients: ["pork sausages", "baby potatoes", "red onion", "wholegrain mustard", "honey"], instructions: "Toss sausages, potatoes, and onion in honey mustard and roast at 200°C for 30 mins." },
-        { id: 30, name: "Beef & Black Bean Stir-Fry", effort: "extra", budget: "normal", diet: "any", calories: 590, ingredients: ["beef strips", "black bean sauce", "bell peppers", "broccoli", "rice"], instructions: "Sear beef strips on high heat, stir-fry peppers and broccoli, toss in sauce, and serve with rice." },
+        { id: 14, name: "Classic Spaghetti Carbonara", cuisine: "Italian", effort: "extra", budget: "normal", diet: "any", calories: 650, ingredients: ["spaghetti", "bacon lardons", "eggs", "parmesan"], instructions: "Boil pasta, crisp bacon, toss off-heat with beaten egg and parmesan using pasta water." },
+        { id: 15, name: "Caprese Baked Chicken", cuisine: "Italian", effort: "extra", budget: "normal", diet: "gluten-free", calories: 550, ingredients: ["chicken breast", "mozzarella", "cherry tomatoes", "pesto", "baby potatoes"], instructions: "Bake chicken topped with pesto, tomatoes, and mozzarella for 25 mins alongside roasted potatoes." },
+        { id: 16, name: "Thai Green Chicken Curry", cuisine: "Thai", effort: "extra", budget: "normal", diet: "gluten-free", calories: 620, ingredients: ["chicken breast", "thai green curry paste", "coconut milk", "sugar snap peas", "jasmine rice"], instructions: "Fry curry paste, simmer diced chicken in coconut milk for 15 mins, add veg and serve with rice." },
+        { id: 29, name: "Honey Mustard Sausage Traybake", cuisine: "British", effort: "extra", budget: "normal", diet: "gluten-free", calories: 640, ingredients: ["pork sausages", "baby potatoes", "red onion", "wholegrain mustard", "honey"], instructions: "Toss sausages, potatoes, and onion in honey mustard and roast at 200°C for 30 mins." },
+        { id: 30, name: "Beef & Black Bean Stir-Fry", cuisine: "Chinese", effort: "extra", budget: "normal", diet: "any", calories: 590, ingredients: ["beef strips", "black bean sauce", "bell peppers", "broccoli", "rice"], instructions: "Sear beef strips on high heat, stir-fry peppers and broccoli, toss in sauce, and serve with rice." },
 
         // Treat + Lazy
-        { id: 17, name: "Pan-Seared Steak & Bistro Salad", effort: "lazy", budget: "treat", diet: "gluten-free", calories: 640, ingredients: ["sirloin steak", "bistro salad bag", "cherry tomatoes", "balsamic glaze"], instructions: "Sear steak in a smoking-hot pan 2–3 mins per side, rest, and serve over dressed salad." },
-        { id: 18, name: "Burrata, Parma Ham & Sourdough", effort: "lazy", budget: "treat", diet: "any", calories: 590, ingredients: ["burrata", "parma ham", "sourdough bread", "rocket", "olive oil"], instructions: "Toast thick sourdough slices and plate with torn burrata, parma ham, rocket, and olive oil." },
-        { id: 19, name: "Garlic Butter King Prawns & Crusty Bread", effort: "lazy", budget: "treat", diet: "any", calories: 570, ingredients: ["jumbo king prawns", "butter", "garlic", "parsley", "ciabatta"], instructions: "Sizzle prawns in garlic herb butter for 4 mins; mop up juices with warm ciabatta." },
-        { id: 31, name: "Smoked Salmon & Avocado Bagels", effort: "lazy", budget: "treat", diet: "any", calories: 540, ingredients: ["smoked salmon", "bagels", "avocado", "cream cheese", "lemon"], instructions: "Toast bagels, spread cream cheese, layer sliced avocado and smoked salmon with black pepper and lemon." },
-        { id: 32, name: "Truffle Mushroom Gnocchi", effort: "lazy", budget: "treat", diet: "vegetarian", calories: 610, ingredients: ["gnocchi", "chestnut mushrooms", "truffle oil", "parmesan", "creme fraiche"], instructions: "Pan-fry gnocchi and sliced mushrooms until golden, stir through creme fraiche, parmesan, and truffle oil." },
+        { id: 17, name: "Pan-Seared Steak & Bistro Salad", cuisine: "French", effort: "lazy", budget: "treat", diet: "gluten-free", calories: 640, ingredients: ["sirloin steak", "bistro salad bag", "cherry tomatoes", "balsamic glaze"], instructions: "Sear steak in a smoking-hot pan 2–3 mins per side, rest, and serve over dressed salad." },
+        { id: 18, name: "Burrata, Parma Ham & Sourdough", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "any", calories: 590, ingredients: ["burrata", "parma ham", "sourdough bread", "rocket", "olive oil"], instructions: "Toast thick sourdough slices and plate with torn burrata, parma ham, rocket, and olive oil." },
+        { id: 19, name: "Garlic Butter King Prawns & Crusty Bread", cuisine: "Spanish", effort: "lazy", budget: "treat", diet: "any", calories: 570, ingredients: ["jumbo king prawns", "butter", "garlic", "parsley", "ciabatta"], instructions: "Sizzle prawns in garlic herb butter for 4 mins; mop up juices with warm ciabatta." },
+        { id: 31, name: "Smoked Salmon & Avocado Bagels", cuisine: "American", effort: "lazy", budget: "treat", diet: "any", calories: 540, ingredients: ["smoked salmon", "bagels", "avocado", "cream cheese", "lemon"], instructions: "Toast bagels, spread cream cheese, layer sliced avocado and smoked salmon with black pepper and lemon." },
+        { id: 32, name: "Truffle Mushroom Gnocchi", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "vegetarian", calories: 610, ingredients: ["gnocchi", "chestnut mushrooms", "truffle oil", "parmesan", "creme fraiche"], instructions: "Pan-fry gnocchi and sliced mushrooms until golden, stir through creme fraiche, parmesan, and truffle oil." },
 
         // Treat + Extra Time
-        { id: 20, name: "Steak, Homemade Wedges & Asparagus", effort: "extra", budget: "treat", diet: "gluten-free", calories: 720, ingredients: ["ribeye steak", "potatoes", "asparagus", "garlic butter"], instructions: "Roast seasoned potato wedges for 30 mins, sear ribeye to liking, and griddle asparagus." },
-        { id: 21, name: "Herb-Crusted Baked Salmon & Asparagus", effort: "extra", budget: "treat", diet: "gluten-free", calories: 600, ingredients: ["salmon fillets", "asparagus", "baby potatoes", "lemon", "dill"], instructions: "Roast baby potatoes, then bake lemon-dill salmon and asparagus for 15 mins." },
-        { id: 22, name: "Creamy Wild Mushroom Risotto", effort: "extra", budget: "treat", diet: "vegetarian", calories: 660, ingredients: ["arborio rice", "wild mushrooms", "vegetable stock", "parmesan", "white wine"], instructions: "Sauté mushrooms, toast arborio rice, and ladle in warm stock gradually for 25 mins with parmesan." },
-        { id: 33, name: "Harissa Lamb Chops & Couscous", effort: "extra", budget: "treat", diet: "any", calories: 690, ingredients: ["lamb chops", "harissa paste", "couscous", "pomegranate seeds", "mint"], instructions: "Rub lamb chops with harissa, pan-sear and roast for 12 mins, serve over minted pomegranate couscous." },
-        { id: 34, name: "Seared Sea Bass with Crushed New Potatoes", effort: "extra", budget: "treat", diet: "gluten-free", calories: 580, ingredients: ["sea bass fillets", "new potatoes", "butter", "capers", "lemon"], instructions: "Boil and crush new potatoes with butter; pan-fry sea bass skin-side down until crisp and finish with caper butter." }
+        { id: 20, name: "Steak, Homemade Wedges & Asparagus", cuisine: "British", effort: "extra", budget: "treat", diet: "gluten-free", calories: 720, ingredients: ["ribeye steak", "potatoes", "asparagus", "garlic butter"], instructions: "Roast seasoned potato wedges for 30 mins, sear ribeye to liking, and griddle asparagus." },
+        { id: 21, name: "Herb-Crusted Baked Salmon & Asparagus", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 600, ingredients: ["salmon fillets", "asparagus", "baby potatoes", "lemon", "dill"], instructions: "Roast baby potatoes, then bake lemon-dill salmon and asparagus for 15 mins." },
+        { id: 22, name: "Creamy Wild Mushroom Risotto", cuisine: "Italian", effort: "extra", budget: "treat", diet: "vegetarian", calories: 660, ingredients: ["arborio rice", "wild mushrooms", "vegetable stock", "parmesan", "white wine"], instructions: "Sauté mushrooms, toast arborio rice, and ladle in warm stock gradually for 25 mins with parmesan." },
+        { id: 33, name: "Harissa Lamb Chops & Couscous", cuisine: "Moroccan", effort: "extra", budget: "treat", diet: "any", calories: 690, ingredients: ["lamb chops", "harissa paste", "couscous", "pomegranate seeds", "mint"], instructions: "Rub lamb chops with harissa, pan-sear and roast for 12 mins, serve over minted pomegranate couscous." },
+        { id: 34, name: "Seared Sea Bass with Crushed New Potatoes", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 580, ingredients: ["sea bass fillets", "new potatoes", "butter", "capers", "lemon"], instructions: "Boil and crush new potatoes with butter; pan-fry sea bass skin-side down until crisp and finish with caper butter." }
     ];
 
     const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    const STORAGE_KEY = "lazychef_state_v3";
+    const STORAGE_KEY = "lazychef_state_v4";
 
     let state = {
         activeTab: 'plan',
@@ -615,7 +664,7 @@
 
         renderMealPlan();
         renderBannedList();
-        renderExternalLinks([]);
+        renderExternalLinks('');
     }
 
     function switchTab(tabId, btnEl) {
@@ -782,6 +831,37 @@
         return JSON.parse(rawText);
     }
 
+    function formatMealDBObject(meal, budget = 'normal', effort = 'extra', sourceLabel = 'TheMealDB') {
+        const ingredients = [];
+        for (let i = 1; i <= 20; i++) {
+            const ing = (meal[`strIngredient${i}`] || '').trim();
+            const meas = (meal[`strMeasure${i}`] || '').trim();
+            if (ing) {
+                ingredients.push(meas ? `${ing.toLowerCase()} (${meas})` : ing.toLowerCase());
+            }
+        }
+
+        const cleanInstructions = (meal.strInstructions || '')
+            .replace(/\r?\n+/g, ' ')
+            .trim();
+        const shortInstructions = cleanInstructions.length > 260
+            ? cleanInstructions.slice(0, 257) + '...'
+            : cleanInstructions;
+
+        return {
+            id: Number(meal.idMeal) + 100000,
+            name: meal.strMeal,
+            cuisine: meal.strArea || 'International',
+            budget: budget,
+            effort: effort,
+            diet: meal.strCategory === 'Vegetarian' ? 'vegetarian' : (meal.strCategory === 'Vegan' ? 'vegan' : 'any'),
+            calories: 550,
+            ingredients: ingredients.length ? ingredients : ['assorted ingredients'],
+            instructions: shortInstructions || 'Follow standard preparation steps.',
+            source: sourceLabel
+        };
+    }
+
     async function fetchRandomOnlineMealDB(budget = 'normal', effort = 'lazy') {
         for (let attempt = 0; attempt < 6; attempt++) {
             const res = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
@@ -790,34 +870,7 @@
             const meal = data?.meals?.[0];
             if (!meal) continue;
 
-            const ingredients = [];
-            for (let i = 1; i <= 20; i++) {
-                const ing = (meal[`strIngredient${i}`] || '').trim();
-                const meas = (meal[`strMeasure${i}`] || '').trim();
-                if (ing) {
-                    ingredients.push(meas ? `${ing.toLowerCase()} (${meas})` : ing.toLowerCase());
-                }
-            }
-
-            const cleanInstructions = (meal.strInstructions || '')
-                .replace(/\r?\n+/g, ' ')
-                .trim();
-            const shortInstructions = cleanInstructions.length > 260
-                ? cleanInstructions.slice(0, 257) + '...'
-                : cleanInstructions;
-
-            const recipeObj = {
-                id: Date.now() + Math.floor(Math.random() * 10000),
-                name: meal.strMeal,
-                budget: budget,
-                effort: effort,
-                diet: meal.strCategory === 'Vegetarian' ? 'vegetarian' : (meal.strCategory === 'Vegan' ? 'vegan' : 'any'),
-                calories: 550,
-                ingredients: ingredients.length ? ingredients : ['assorted ingredients'],
-                instructions: shortInstructions || 'Follow standard preparation steps.',
-                source: 'Online'
-            };
-
+            const recipeObj = formatMealDBObject(meal, budget, effort, 'Online');
             if (isRecipeAllowed(recipeObj)) {
                 return recipeObj;
             }
@@ -851,7 +904,7 @@ Constraints:
 - NEVER include any of these banned ingredients: ${state.bannedIngredients.join(', ') || 'none'}
 - "broke" means cheap pantry/budget ingredients; "normal" means everyday mid-range ingredients; "treat" means premium ingredients.
 - "lazy" means under 15 mins / minimal prep; "extra" means 25-40 mins home cooking.
-Return ONLY a JSON array of objects with exact keys: "day", "name", "budget", "effort", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentence string).`;
+Return ONLY a JSON array of objects with exact keys: "day", "name", "cuisine", "budget", "effort", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentence string).`;
 
                 const generated = await callGeminiJSON(prompt);
                 if (Array.isArray(generated) && generated.length > 0) {
@@ -860,6 +913,7 @@ Return ONLY a JSON array of objects with exact keys: "day", "name", "budget", "e
                         const recipe = {
                             id: Date.now() + idx,
                             name: g.name || 'AI Chef Special',
+                            cuisine: g.cuisine || 'International',
                             budget: slot.budget,
                             effort: slot.effort,
                             diet: g.diet || state.diet,
@@ -884,14 +938,15 @@ Return ONLY a JSON array of objects with exact keys: "day", "name", "budget", "e
                 }
             }
 
-            // Fallback when no API key is provided: fetch real meals from TheMealDB
             showPlanStatus('No Gemini API key entered — fetching live recipes from TheMealDB online...');
             const newPlan = [];
             for (let i = 0; i < slots.length; i++) {
                 const slot = slots[i];
                 const onlineMeal = await fetchRandomOnlineMealDB(slot.budget, slot.effort);
                 const chosen = onlineMeal || findMatchingRecipe(slot.budget, slot.effort, newPlan.map(p => p.recipe.id));
-                if (onlineMeal) state.importedRecipes.push(onlineMeal);
+                if (onlineMeal && !state.importedRecipes.some(r => r.id === onlineMeal.id)) {
+                    state.importedRecipes.push(onlineMeal);
+                }
                 if (chosen) {
                     newPlan.push({
                         day: slot.day,
@@ -933,12 +988,13 @@ Budget tier: "${item.budget}" (broke=cheap, normal=everyday, treat=premium).
 Effort tier: "${item.effort}" (lazy=under 15 mins, extra=25-40 mins).
 Diet: ${state.diet}. Max calories: ${state.calorieMode ? state.calorieCap : 'any'}.
 Banned ingredients (MUST NOT USE): ${state.bannedIngredients.join(', ') || 'none'}.
-Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (1-2 sentences).`;
+Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (1-2 sentences).`;
                 const g = await callGeminiJSON(prompt);
                 if (g && g.name) {
                     newRecipe = {
                         id: Date.now(),
                         name: g.name,
+                        cuisine: g.cuisine || 'International',
                         budget: item.budget,
                         effort: item.effort,
                         diet: g.diet || state.diet,
@@ -953,7 +1009,9 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
             }
 
             if (newRecipe) {
-                state.importedRecipes.push(newRecipe);
+                if (!state.importedRecipes.some(r => r.id === newRecipe.id)) {
+                    state.importedRecipes.push(newRecipe);
+                }
                 item.recipe = newRecipe;
                 saveState();
                 renderMealPlan();
@@ -1006,13 +1064,14 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
 
         state.plan.forEach((item, index) => {
             const isFav = state.favourites.some(f => f.id === item.recipe.id);
+            const cuisineBadge = item.recipe.cuisine ? `<span class="cuisine-badge">${item.recipe.cuisine}</span>` : '';
             const sourceBadge = item.recipe.source ? `<span class="source-badge">${item.recipe.source}</span>` : '';
             const card = document.createElement('div');
             card.className = 'card meal-card';
             card.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
                     <div>
-                        <span class="day-badge">${item.day}</span>${sourceBadge}
+                        <span class="day-badge">${item.day}</span>${cuisineBadge}${sourceBadge}
                         <h3 style="margin: 0.2rem 0 0 0;">${item.recipe.name}</h3>
                     </div>
                     <div style="display: flex; gap: 0.3rem; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
@@ -1068,11 +1127,12 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
         }
 
         state.favourites.forEach(recipe => {
+            const cuisineBadge = recipe.cuisine ? `<span class="cuisine-badge">${recipe.cuisine}</span>` : '';
             const card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3 style="margin:0;">${recipe.name}</h3>
+                    <h3 style="margin:0;">${recipe.name}${cuisineBadge}</h3>
                     <button class="action-btn fav-btn active" onclick="toggleFavourite(${recipe.id})">Remove</button>
                 </div>
                 <p>${recipe.instructions}</p>
@@ -1121,12 +1181,13 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
         }
 
         const recipe = eligible[state.swipeIndex];
+        const cuisineBadge = recipe.cuisine ? `<span class="cuisine-badge">${recipe.cuisine}</span>` : '';
         const sourceBadge = recipe.source ? `<span class="source-badge">${recipe.source}</span>` : '';
         const card = document.createElement('div');
         card.className = 'swipe-card';
         card.innerHTML = `
             <div>
-                <span class="day-badge">${recipe.budget.toUpperCase()} • ${recipe.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>${sourceBadge}
+                <span class="day-badge">${recipe.budget.toUpperCase()} • ${recipe.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>${cuisineBadge}${sourceBadge}
                 <h2>${recipe.name}</h2>
                 <p>${recipe.instructions}</p>
             </div>
@@ -1155,14 +1216,20 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
         }
     }
 
-    // --- Search & Internet Recipe Search ---
+    // --- Unified Search: Recipes, Cuisines & Ingredients ---
 
-    function renderExternalLinks(ingredients) {
+    function quickSearchTerm(term) {
+        document.getElementById('ingredientSearch').value = term;
+        searchRecipes();
+    }
+
+    function renderExternalLinks(rawQuery) {
         const container = document.getElementById('external-links');
-        const queryBase = ingredients.length > 0 ? ingredients.join(' ') + ' recipe' : 'easy quick dinner recipe';
+        const cleaned = (rawQuery || '').trim();
+        const queryBase = cleaned ? `${cleaned} recipe` : 'easy quick dinner recipe';
         const bannedExclusion = state.bannedIngredients.map(b => `-${b}`).join(' ');
         const fullQuery = encodeURIComponent(`${queryBase} ${bannedExclusion}`.trim());
-        const bbcQuery = encodeURIComponent(ingredients.length > 0 ? ingredients.join(' ') : 'quick dinner');
+        const siteQuery = encodeURIComponent(cleaned || 'quick dinner');
 
         container.innerHTML = `
             <div style="font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-top:0.25rem;">
@@ -1170,30 +1237,33 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
             </div>
             <div class="ext-link-grid">
                 <a class="ext-link-btn" href="https://www.google.com/search?q=${fullQuery}" target="_blank" rel="noopener noreferrer">🔍 Google Recipes</a>
-                <a class="ext-link-btn" href="https://www.bbcgoodfood.com/search?q=${bbcQuery}" target="_blank" rel="noopener noreferrer">🥘 BBC Good Food</a>
-                <a class="ext-link-btn" href="https://www.allrecipes.com/search?q=${bbcQuery}" target="_blank" rel="noopener noreferrer">🍳 Allrecipes</a>
-                <a class="ext-link-btn" href="https://www.mob.co.uk/search?q=${bbcQuery}" target="_blank" rel="noopener noreferrer">🔥 MOB Kitchen</a>
+                <a class="ext-link-btn" href="https://www.bbcgoodfood.com/search?q=${siteQuery}" target="_blank" rel="noopener noreferrer">🥘 BBC Good Food</a>
+                <a class="ext-link-btn" href="https://www.allrecipes.com/search?q=${siteQuery}" target="_blank" rel="noopener noreferrer">🍳 Allrecipes</a>
+                <a class="ext-link-btn" href="https://www.mob.co.uk/search?q=${siteQuery}" target="_blank" rel="noopener noreferrer">🔥 MOB Kitchen</a>
             </div>
         `;
     }
 
-    function renderSearchResultCards(recipes, label) {
+    function renderSearchResultCards(recipes) {
         const container = document.getElementById('search-results-container');
         container.innerHTML = '';
 
         if (recipes.length === 0) {
-            container.innerHTML = '<div class="card"><p style="margin:0;">No matching recipes found. Try AI/Online generation or the web links above.</p></div>';
+            container.innerHTML = '<div class="card"><p style="margin:0;">No vault matches found. Try <strong>🌐 Search Online (TheMealDB)</strong>, <strong>✨ Generate 3 AI / Online Ideas</strong>, or the web links above.</p></div>';
             return;
         }
 
         recipes.forEach(r => {
+            const cuisineBadge = r.cuisine ? `<span class="cuisine-badge">${r.cuisine}</span>` : '';
             const sourceBadge = r.source ? `<span class="source-badge">${r.source}</span>` : '';
             const card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3 style="margin:0;">${r.name}${sourceBadge}</h3>
-                    <span class="day-badge">${r.budget.toUpperCase()} • ${r.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                    <div>
+                        <h3 style="margin:0;">${r.name}${cuisineBadge}${sourceBadge}</h3>
+                    </div>
+                    <span class="day-badge" style="flex-shrink:0;">${r.budget.toUpperCase()} • ${r.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>
                 </div>
                 <p>${r.instructions}</p>
                 <div style="margin-bottom:0.75rem;">${r.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('')}</div>
@@ -1204,64 +1274,66 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
     }
 
     function searchRecipes() {
-        const query = document.getElementById('ingredientSearch').value.toLowerCase();
-        const ingredients = query.split(',').map(i => i.trim()).filter(i => i);
-        renderExternalLinks(ingredients);
+        const rawQuery = document.getElementById('ingredientSearch').value.trim();
+        const queryLower = rawQuery.toLowerCase();
+        const terms = queryLower.split(',').map(i => i.trim()).filter(Boolean);
+        renderExternalLinks(rawQuery);
 
-        if (ingredients.length === 0) {
+        if (terms.length === 0) {
             document.getElementById('search-results-container').innerHTML = '';
             return;
         }
 
         const results = getEligiblePool().filter(r => {
-            return ingredients.some(q => r.ingredients.some(ing => ing.toLowerCase().includes(q)));
+            const nameMatch = r.name.toLowerCase().includes(queryLower) ||
+                terms.some(t => r.name.toLowerCase().includes(t));
+            const cuisineMatch = (r.cuisine || '').toLowerCase().includes(queryLower) ||
+                terms.some(t => (r.cuisine || '').toLowerCase().includes(t));
+            const ingredientMatch = terms.some(t =>
+                r.ingredients.some(ing => ing.toLowerCase().includes(t))
+            );
+            return nameMatch || cuisineMatch || ingredientMatch;
         });
 
         renderSearchResultCards(results);
     }
 
     async function searchTheMealDB() {
-        const query = document.getElementById('ingredientSearch').value.trim();
-        const firstIng = query.split(',')[0].trim();
+        const rawQuery = document.getElementById('ingredientSearch').value.trim();
+        renderExternalLinks(rawQuery);
+        const primaryTerm = rawQuery.split(',')[0].trim();
         const container = document.getElementById('search-results-container');
-        container.innerHTML = '<div class="card"><p style="margin:0;">Searching TheMealDB online...</p></div>';
+        container.innerHTML = '<div class="card"><p style="margin:0;">Searching TheMealDB online by recipe, cuisine &amp; ingredient...</p></div>';
 
         try {
-            const url = firstIng
-                ? `https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(firstIng)}`
-                : `https://www.themealdb.com/api/json/v1/1/search.php?s=chicken`;
-            const res = await fetch(url);
-            const data = await res.json();
-            const meals = (data?.meals || []).slice(0, 6);
-
-            if (meals.length === 0) {
-                container.innerHTML = '<div class="card"><p style="margin:0;">No TheMealDB results for that ingredient.</p></div>';
+            if (!primaryTerm) {
+                const randomMeal = await fetchRandomOnlineMealDB('normal', 'extra');
+                renderSearchResultCards(randomMeal ? [randomMeal] : []);
                 return;
             }
 
+            // Query by meal name, cuisine/area, and main ingredient in parallel
+            const capitalized = primaryTerm.charAt(0).toUpperCase() + primaryTerm.slice(1).toLowerCase();
+            const [byNameRes, byAreaRes, byIngRes] = await Promise.all([
+                fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(primaryTerm)}`),
+                fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(capitalized)}`),
+                fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(primaryTerm.toLowerCase())}`)
+            ]);
+
+            const [byNameData, byAreaData, byIngData] = await Promise.all([
+                byNameRes.json(),
+                byAreaRes.json(),
+                byIngRes.json()
+            ]);
+
             const detailed = [];
-            for (const m of meals) {
-                const dRes = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${m.idMeal}`);
-                const dData = await dRes.json();
-                const full = dData?.meals?.[0];
-                if (!full) continue;
-                const ingredients = [];
-                for (let i = 1; i <= 20; i++) {
-                    const ing = (full[`strIngredient${i}`] || '').trim();
-                    if (ing) ingredients.push(ing.toLowerCase());
-                }
-                const shortInst = (full.strInstructions || '').replace(/\r?\n+/g, ' ').trim().slice(0, 240) + '...';
-                const obj = {
-                    id: Number(full.idMeal) + 100000,
-                    name: full.strMeal,
-                    budget: 'normal',
-                    effort: 'extra',
-                    diet: 'any',
-                    calories: 560,
-                    ingredients: ingredients,
-                    instructions: shortInst,
-                    source: 'TheMealDB'
-                };
+            const seenIds = new Set();
+
+            // 1. Direct full meal matches from search.php?s=
+            for (const full of (byNameData?.meals || []).slice(0, 6)) {
+                if (seenIds.has(full.idMeal)) continue;
+                seenIds.add(full.idMeal);
+                const obj = formatMealDBObject(full, 'normal', 'extra', 'TheMealDB');
                 if (isRecipeAllowed(obj)) {
                     detailed.push(obj);
                     if (!state.importedRecipes.some(r => r.id === obj.id)) {
@@ -1269,6 +1341,29 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
                     }
                 }
             }
+
+            // 2. Stub matches from cuisine/area or ingredient endpoints (need lookup by idMeal)
+            const stubList = [
+                ...(byAreaData?.meals || []),
+                ...(byIngData?.meals || [])
+            ].filter(m => !seenIds.has(m.idMeal)).slice(0, 6);
+
+            for (const m of stubList) {
+                if (detailed.length >= 8) break;
+                seenIds.add(m.idMeal);
+                const dRes = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${m.idMeal}`);
+                const dData = await dRes.json();
+                const full = dData?.meals?.[0];
+                if (!full) continue;
+                const obj = formatMealDBObject(full, 'normal', 'extra', 'TheMealDB');
+                if (isRecipeAllowed(obj)) {
+                    detailed.push(obj);
+                    if (!state.importedRecipes.some(r => r.id === obj.id)) {
+                        state.importedRecipes.push(obj);
+                    }
+                }
+            }
+
             saveState();
             renderSearchResultCards(detailed);
         } catch (err) {
@@ -1276,10 +1371,9 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
         }
     }
 
-    async function generateRecipesFromIngredients() {
-        const query = document.getElementById('ingredientSearch').value.trim();
-        const ingredients = query.split(',').map(i => i.trim()).filter(Boolean);
-        renderExternalLinks(ingredients);
+    async function generateRecipesFromSearch() {
+        const rawQuery = document.getElementById('ingredientSearch').value.trim();
+        renderExternalLinks(rawQuery);
 
         const apiKey = (document.getElementById('apiKeyInput').value || state.apiKey || '').trim();
         if (!apiKey) {
@@ -1292,10 +1386,10 @@ Return ONLY a JSON object with keys: "name", "diet", "calories" (number), "ingre
         btn.textContent = '⏳ Thinking...';
 
         try {
-            const prompt = `Generate 3 distinct, practical dinner recipes using these ingredients if provided: ${ingredients.join(', ') || 'any everyday ingredients'}.
+            const prompt = `Generate 3 distinct, practical dinner recipes matching this user search query (which may be a recipe name, a cuisine, or ingredients): "${rawQuery || 'quick weeknight dinner'}".
 Diet: ${state.diet}.
 Banned ingredients (MUST NOT INCLUDE): ${state.bannedIngredients.join(', ') || 'none'}.
-Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"normal"|"treat"), "effort" ("lazy"|"extra"), "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentences).`;
+Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("broke"|"normal"|"treat"), "effort" ("lazy"|"extra"), "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentences).`;
 
             const generated = await callGeminiJSON(prompt);
             if (Array.isArray(generated)) {
@@ -1303,11 +1397,12 @@ Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"norm
                     const obj = {
                         id: Date.now() + i,
                         name: g.name || 'AI Recipe Idea',
+                        cuisine: g.cuisine || 'International',
                         budget: ['broke', 'normal', 'treat'].includes(g.budget) ? g.budget : 'normal',
                         effort: ['lazy', 'extra'].includes(g.effort) ? g.effort : 'lazy',
                         diet: g.diet || 'any',
                         calories: Number(g.calories) || 550,
-                        ingredients: Array.isArray(g.ingredients) ? g.ingredients : ingredients,
+                        ingredients: Array.isArray(g.ingredients) ? g.ingredients : ['ingredients'],
                         instructions: g.instructions || 'Cook and enjoy.',
                         source: 'AI'
                     };
@@ -1353,14 +1448,14 @@ Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"norm
         }
         input.value = '';
         renderBannedList();
-        renderExternalLinks([]);
+        renderExternalLinks(document.getElementById('ingredientSearch').value);
     }
 
     function removeBannedIngredient(ing) {
         state.bannedIngredients = state.bannedIngredients.filter(item => item !== ing);
         saveState();
         renderBannedList();
-        renderExternalLinks([]);
+        renderExternalLinks(document.getElementById('ingredientSearch').value);
     }
 
     function renderBannedList() {
@@ -1430,6 +1525,7 @@ Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"norm
 
     function importRecipe() {
         const name = document.getElementById('importName').value.trim() || "Imported Recipe";
+        const cuisine = document.getElementById('importCuisine').value.trim() || "Custom";
         const budget = document.getElementById('importBudget').value;
         const effort = document.getElementById('importEffort').value;
         const ingRaw = document.getElementById('importIngredients').value.trim();
@@ -1442,6 +1538,7 @@ Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"norm
         const newRecipe = {
             id: Date.now(),
             name: name,
+            cuisine: cuisine,
             effort: effort,
             budget: budget,
             diet: "any",
@@ -1454,6 +1551,7 @@ Return ONLY a JSON array of 3 objects with keys: "name", "budget" ("broke"|"norm
         saveState();
         document.getElementById('import-status').innerHTML = `<p style="color: var(--yes-color); font-weight: 600;">Added "${name}" to your recipe vault!</p>`;
         document.getElementById('importName').value = '';
+        document.getElementById('importCuisine').value = '';
         document.getElementById('importIngredients').value = '';
         document.getElementById('importText').value = '';
     }
