@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LazyChef - Zero Effort Meal Planning</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         :root {
             --primary: #f97316;
             --primary-hover: #ea580c;
@@ -19,53 +23,65 @@
             --no-color: #ef4444;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
             padding-bottom: 80px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         header {
             background-color: var(--card-bg);
             border-bottom: 1px solid var(--border-color);
-            padding: 1rem;
+            padding: 0.85rem 1rem;
             position: sticky;
             top: 0;
             z-index: 100;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.6rem;
+            flex-wrap: wrap;
         }
 
         h1 {
             margin: 0;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             color: var(--primary);
+            flex-shrink: 0;
         }
 
         .tabs {
             display: flex;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             background: var(--card-bg);
-            padding: 0.5rem;
+            padding: 0.5rem 0.75rem;
             border-bottom: 1px solid var(--border-color);
-            gap: 0.5rem;
+            gap: 0.45rem;
+            max-width: 100%;
         }
 
         .tab-btn {
             background: none;
             border: none;
-            padding: 0.5rem 0.9rem;
+            padding: 0.5rem 0.85rem;
             font-weight: 600;
             color: var(--text-muted);
             cursor: pointer;
             white-space: nowrap;
             border-radius: 9999px;
             transition: all 0.2s;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
+            flex-shrink: 0;
         }
 
         .tab-btn.active {
@@ -77,6 +93,7 @@
             display: none;
             padding: 1rem;
             max-width: 600px;
+            width: 100%;
             margin: 0 auto;
         }
 
@@ -91,6 +108,8 @@
             padding: 1rem;
             margin-bottom: 1rem;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            width: 100%;
+            min-width: 0;
         }
 
         .btn {
@@ -126,8 +145,9 @@
 
         .btn-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
+            width: 100%;
         }
 
         .pill-group {
@@ -137,19 +157,23 @@
             padding: 4px;
             margin-bottom: 0.75rem;
             gap: 4px;
+            width: 100%;
+            min-width: 0;
         }
 
         .pill-btn {
-            flex: 1;
+            flex: 1 1 0;
+            min-width: 0;
             border: none;
             padding: 7px 6px;
             border-radius: 6px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
             background: transparent;
             cursor: pointer;
             transition: all 0.15s;
+            white-space: nowrap;
         }
 
         .pill-btn.active {
@@ -160,9 +184,10 @@
 
         .day-controls-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
             margin: 0.75rem 0;
+            width: 100%;
         }
 
         .day-controls-grid .pill-group {
@@ -180,6 +205,7 @@
             font-size: 0.82rem;
             margin-right: 4px;
             margin-bottom: 4px;
+            max-width: 100%;
         }
 
         .cuisine-chips {
@@ -225,16 +251,19 @@
 
         .controls {
             display: flex;
-            gap: 0.75rem;
+            gap: 0.65rem;
             margin-bottom: 0.75rem;
             flex-wrap: wrap;
+            width: 100%;
         }
 
         select, input[type="text"], input[type="number"], textarea {
             padding: 0.55rem 0.75rem;
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            flex: 1;
+            flex: 1 1 160px;
+            min-width: 0;
+            max-width: 100%;
             background: white;
             font-size: 0.9rem;
             font-family: inherit;
@@ -244,18 +273,70 @@
             border-left: 4px solid var(--yes-color);
         }
 
+        .meal-card-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (min-width: 520px) {
+            .meal-card-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+        }
+
+        .meal-title-block {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .meal-title-link {
+            margin: 0.25rem 0 0 0;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            color: var(--text-main);
+            cursor: pointer;
+            display: block;
+            width: 100%;
+        }
+
+        .meal-title-link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .meal-actions {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+        }
+
+        @media (min-width: 520px) {
+            .meal-actions {
+                width: auto;
+                flex-shrink: 0;
+                justify-content: flex-end;
+            }
+        }
+
         .day-badge {
             display: inline-block;
             background: #fff7ed;
             color: var(--primary);
             border: 1px solid #fed7aa;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 999px;
             text-transform: uppercase;
             letter-spacing: 0.03em;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
 
         .cuisine-badge {
@@ -286,21 +367,22 @@
 
         .swipe-container {
             position: relative;
-            min-height: 320px;
+            min-height: 300px;
             margin-top: 1rem;
+            width: 100%;
         }
 
         .swipe-card {
             width: 100%;
-            min-height: 320px;
+            min-height: 300px;
             background: var(--card-bg);
             border-radius: 12px;
             border: 1px solid var(--border-color);
-            padding: 1.5rem;
-            box-sizing: border-box;
+            padding: 1.25rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 1rem;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
 
@@ -309,9 +391,10 @@
             border: 1px solid var(--border-color);
             border-radius: 8px;
             cursor: pointer;
-            padding: 0.4rem 0.6rem;
+            padding: 0.42rem 0.65rem;
             font-size: 0.82rem;
             font-weight: 600;
+            color: var(--text-main);
         }
 
         .action-btn:hover {
@@ -332,7 +415,7 @@
 
         .ext-link-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
             margin-top: 0.5rem;
         }
@@ -344,9 +427,9 @@
             background: #f8fafc;
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            padding: 0.6rem;
+            padding: 0.6rem 0.5rem;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
         }
 
@@ -359,6 +442,7 @@
             font-size: 0.82rem;
             color: var(--text-muted);
             margin: 0 0 0.75rem 0;
+            line-height: 1.4;
         }
 
         .status-banner {
@@ -372,9 +456,135 @@
             display: none;
         }
 
+        /* Full-screen Recipe Detail View */
+        .detail-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            z-index: 250;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 5rem;
+        }
+
+        .detail-overlay.active {
+            display: block;
+        }
+
+        .detail-topbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.85rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-body {
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .servings-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.85rem;
+        }
+
+        .stepper {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .stepper button {
+            background: #f8fafc;
+            border: none;
+            padding: 0.45rem 0.8rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .stepper button:hover {
+            background: #e2e8f0;
+        }
+
+        .stepper span {
+            padding: 0.45rem 0.85rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+            min-width: 3rem;
+            text-align: center;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.93rem;
+            line-height: 1.35;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-item input[type="checkbox"]:checked + span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .step-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .step-row:last-child {
+            border-bottom: none;
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.82rem;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
         @media (max-width: 480px) {
-            .day-controls-grid, .btn-row {
-                grid-template-columns: 1fr;
+            .day-controls-grid, .btn-row, .ext-link-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            header input[type="text"] {
+                max-width: 100% !important;
+                flex: 1 1 100%;
             }
         }
     </style>
@@ -436,7 +646,7 @@
             <input type="number" id="calorieCap" placeholder="Max kcal" value="600" onchange="updateSettings()" style="display:none; max-width: 120px;">
         </div>
 
-        <p class="helper-text">Use your 36-recipe vault instantly, or generate fresh meals with AI / the internet. Customise budget &amp; laziness per day below.</p>
+        <p class="helper-text">Tap any meal title or <strong>📖 Cook</strong> to open step-by-step instructions, serving scaling, and Metric/Imperial units.</p>
         <div class="btn-row">
             <button class="btn" onclick="generateLazyMealPlan()">Do Everything For Me</button>
             <button class="btn btn-ai" id="aiPlanBtn" onclick="generateAIMealPlan()">✨ AI / Online Plan</button>
@@ -469,7 +679,7 @@
 <div id="search-tab" class="content-section">
     <div class="card">
         <h3 style="margin-top:0; margin-bottom: 0.25rem;">Search Recipes, Cuisines &amp; Ingredients</h3>
-        <p class="helper-text">Search by dish name (e.g. carbonara, curry), cuisine (e.g. Italian, Thai, Mexican), or ingredients (e.g. chicken, garlic).</p>
+        <p class="helper-text">Search by dish name, cuisine (e.g. Italian, Thai, Mexican), or ingredients (e.g. chicken, garlic).</p>
         <div class="controls">
             <input type="text" id="ingredientSearch" placeholder="Recipe, cuisine, or ingredients..." onkeyup="if(event.key==='Enter') searchRecipes()">
             <button class="btn" style="width: auto;" onclick="searchRecipes()">Search Vault</button>
@@ -515,8 +725,8 @@
 <div id="import-tab" class="content-section">
     <div class="card">
         <h3 style="margin-top: 0;">Import Recipe</h3>
-        <input type="text" id="importName" placeholder="Recipe Name" style="width: 100%; margin-bottom: 0.5rem; box-sizing: border-box;">
-        <input type="text" id="importCuisine" placeholder="Cuisine (e.g. Italian, Indian, Mexican)" style="width: 100%; margin-bottom: 0.5rem; box-sizing: border-box;">
+        <input type="text" id="importName" placeholder="Recipe Name" style="width: 100%; margin-bottom: 0.5rem;">
+        <input type="text" id="importCuisine" placeholder="Cuisine (e.g. Italian, Indian, Mexican)" style="width: 100%; margin-bottom: 0.5rem;">
         <div class="controls">
             <select id="importBudget">
                 <option value="broke">£ Broke</option>
@@ -528,64 +738,142 @@
                 <option value="extra">👨‍🍳 Extra Time</option>
             </select>
         </div>
-        <input type="text" id="importIngredients" placeholder="Ingredients (comma separated)" style="width: 100%; margin-bottom: 0.5rem; box-sizing: border-box;">
-        <textarea id="importText" placeholder="Instructions or paste raw recipe text..." style="width: 100%; height: 90px; margin-bottom: 0.5rem; box-sizing: border-box;"></textarea>
+        <input type="text" id="importIngredients" placeholder="Ingredients (comma separated)" style="width: 100%; margin-bottom: 0.5rem;">
+        <textarea id="importText" placeholder="Instructions or paste raw recipe text..." style="width: 100%; height: 90px; margin-bottom: 0.5rem;"></textarea>
         <button class="btn" onclick="importRecipe()">Import Recipe</button>
     </div>
     <div id="import-status"></div>
 </div>
 
+<!-- Full-Screen Recipe Detail Modal / View -->
+<div id="recipeDetailOverlay" class="detail-overlay" role="dialog" aria-modal="true">
+    <div class="detail-topbar">
+        <button class="action-btn" onclick="closeRecipeDetail()">← Back</button>
+        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Recipe Guide</div>
+        <button class="action-btn" id="detailShareBtn" onclick="shareActiveDetailRecipe()">Share</button>
+    </div>
+    <div id="recipeDetailContent" class="detail-body"></div>
+</div>
+
 <script>
     const RECIPE_VAULT = [
         // Broke + Lazy
-        { id: 1, name: "Pesto Pasta", cuisine: "Italian", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 500, ingredients: ["pasta", "pesto", "cheese"], instructions: "Boil pasta, drain, stir in pesto and top with grated cheese." },
-        { id: 2, name: "Quick Veggie Stir Fry", cuisine: "Chinese", effort: "lazy", budget: "broke", diet: "vegan", calories: 450, ingredients: ["noodles", "mixed veg", "soy sauce"], instructions: "Stir-fry mixed veg for 4 mins, toss in straight-to-wok noodles and soy sauce." },
-        { id: 3, name: "Cheese & Herb Omelette", cuisine: "French", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 400, ingredients: ["eggs", "cheese", "butter"], instructions: "Whisk 3 eggs, cook in buttered pan, fold over grated cheese." },
-        { id: 4, name: "10-Minute Chickpea Curry", cuisine: "Indian", effort: "lazy", budget: "broke", diet: "vegan", calories: 520, ingredients: ["chickpeas", "curry paste", "coconut milk", "microwave rice"], instructions: "Simmer chickpeas with curry paste and coconut milk for 8 mins. Serve with rice." },
-        { id: 5, name: "Loaded Jacket Potato", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 480, ingredients: ["baking potato", "baked beans", "cheese"], instructions: "Microwave potato for 8–10 mins until soft, top with hot beans and cheese." },
-        { id: 6, name: "Tuna Sweetcorn Wraps", cuisine: "British", effort: "lazy", budget: "broke", diet: "any", calories: 430, ingredients: ["tuna", "sweetcorn", "mayo", "tortilla wraps"], instructions: "Mix tuna, sweetcorn, and mayo. Spoon into wraps and roll up." },
-        { id: 23, name: "Beans on Cheesy Toast", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 440, ingredients: ["bread", "baked beans", "cheddar cheese", "butter"], instructions: "Toast bread, melt cheddar under the grill, and spoon hot baked beans over the top." },
-        { id: 24, name: "Spicy Peanut Noodles", cuisine: "Asian", effort: "lazy", budget: "broke", diet: "vegan", calories: 490, ingredients: ["instant noodles", "peanut butter", "soy sauce", "sriracha"], instructions: "Boil noodles, reserve a splash of water, and whisk with peanut butter, soy sauce, and sriracha." },
+        { id: 1, name: "Pesto Pasta", cuisine: "Italian", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 500, baseServings: 2,
+          ingredients: [{ name: "pasta", qty: 180, unit: "g" }, { name: "green pesto", qty: 50, unit: "g" }, { name: "grated cheese", qty: 30, unit: "g" }],
+          instructions: "Bring a saucepan of salted water to a boil and cook the pasta for 9–11 minutes until tender. Drain and return to the pan off the heat. Stir through the pesto until evenly coated, then finish with grated cheese before serving." },
+        { id: 2, name: "Quick Veggie Stir Fry", cuisine: "Chinese", effort: "lazy", budget: "broke", diet: "vegan", calories: 450, baseServings: 2,
+          ingredients: [{ name: "straight-to-wok noodles", qty: 250, unit: "g" }, { name: "mixed stir-fry veg", qty: 200, unit: "g" }, { name: "soy sauce", qty: 20, unit: "ml" }, { name: "vegetable oil", qty: 10, unit: "ml" }],
+          instructions: "Heat oil in a wok or large frying pan over high heat. Add the mixed vegetables and stir-fry for 4 minutes until crisp-tender. Add the noodles and soy sauce, tossing continuously for 2 minutes until piping hot." },
+        { id: 3, name: "Cheese & Herb Omelette", cuisine: "French", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 400, baseServings: 2,
+          ingredients: [{ name: "eggs", qty: 4, unit: "whole" }, { name: "cheddar cheese", qty: 50, unit: "g" }, { name: "butter", qty: 15, unit: "g" }, { name: "black pepper", qty: 1, unit: "tsp" }],
+          instructions: "Beat the eggs in a bowl with black pepper. Melt butter in a non-stick frying pan over medium heat until foaming. Pour in the eggs, gently draw edges inward as they set, scatter cheese over one half, fold over, and slide onto plates." },
+        { id: 4, name: "10-Minute Chickpea Curry", cuisine: "Indian", effort: "lazy", budget: "broke", diet: "vegan", calories: 520, baseServings: 2,
+          ingredients: [{ name: "chickpeas (drained)", qty: 240, unit: "g" }, { name: "curry paste", qty: 45, unit: "g" }, { name: "coconut milk", qty: 200, unit: "ml" }, { name: "cooked rice", qty: 250, unit: "g" }],
+          instructions: "Spoon the curry paste into a saucepan over medium heat for 1 minute until fragrant. Stir in the drained chickpeas and coconut milk and simmer gently for 7–8 minutes until slightly thickened. Heat the rice and serve alongside the curry." },
+        { id: 5, name: "Loaded Jacket Potato", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 480, baseServings: 2,
+          ingredients: [{ name: "baking potatoes", qty: 400, unit: "g" }, { name: "baked beans", qty: 250, unit: "g" }, { name: "cheddar cheese", qty: 50, unit: "g" }, { name: "butter", qty: 15, unit: "g" }],
+          instructions: "Pierce the potatoes with a fork and microwave on high for 8–10 minutes (turning halfway) until tender inside. Meanwhile warm the baked beans in a small pan. Split the potatoes, add butter, spoon on the beans, and top with grated cheese." },
+        { id: 6, name: "Tuna Sweetcorn Wraps", cuisine: "British", effort: "lazy", budget: "broke", diet: "any", calories: 430, baseServings: 2,
+          ingredients: [{ name: "tuna in water (drained)", qty: 160, unit: "g" }, { name: "sweetcorn", qty: 100, unit: "g" }, { name: "mayonnaise", qty: 30, unit: "ml" }, { name: "tortilla wraps", qty: 2, unit: "whole" }],
+          instructions: "In a bowl, mix the drained tuna, sweetcorn, and mayonnaise until combined and season to taste. Warm the tortilla wraps briefly in a dry pan or microwave, spoon the filling down the centre, fold the sides in, and roll up tightly." },
+        { id: 23, name: "Beans on Cheesy Toast", cuisine: "British", effort: "lazy", budget: "broke", diet: "vegetarian", calories: 440, baseServings: 2,
+          ingredients: [{ name: "thick bread slices", qty: 4, unit: "whole" }, { name: "baked beans", qty: 260, unit: "g" }, { name: "mature cheddar", qty: 60, unit: "g" }, { name: "butter", qty: 15, unit: "g" }],
+          instructions: "Toast the bread slices and spread lightly with butter. Top with grated cheddar and place under a hot grill for 1–2 minutes until bubbling. Heat the baked beans in a pan for 3 minutes and spoon over or beside the cheesy toast." },
+        { id: 24, name: "Spicy Peanut Noodles", cuisine: "Asian", effort: "lazy", budget: "broke", diet: "vegan", calories: 490, baseServings: 2,
+          ingredients: [{ name: "noodles", qty: 180, unit: "g" }, { name: "smooth peanut butter", qty: 45, unit: "g" }, { name: "soy sauce", qty: 20, unit: "ml" }, { name: "sriracha sauce", qty: 10, unit: "ml" }],
+          instructions: "Cook the noodles in boiling water until tender, saving 4 tablespoons of the cooking water before draining. Whisk peanut butter, soy sauce, sriracha, and warm cooking water into a smooth sauce, then toss with the noodles." },
 
         // Broke + Extra Time
-        { id: 7, name: "Slow-Simmered Bean Chili", cuisine: "Mexican", effort: "extra", budget: "broke", diet: "vegan", calories: 510, ingredients: ["kidney beans", "chopped tomatoes", "onion", "chili powder", "rice"], instructions: "Fry onion and spices, simmer with beans and tomatoes for 25 mins. Serve over rice." },
-        { id: 8, name: "Homemade Lentil Dhal", cuisine: "Indian", effort: "extra", budget: "broke", diet: "vegan", calories: 470, ingredients: ["red lentils", "onion", "garlic", "turmeric", "naan bread"], instructions: "Simmer rinsed lentils with sautéed onion, garlic, and turmeric for 25 mins." },
-        { id: 9, name: "Crispy Egg Fried Rice", cuisine: "Chinese", effort: "extra", budget: "broke", diet: "vegetarian", calories: 540, ingredients: ["rice", "eggs", "peas", "spring onions", "soy sauce"], instructions: "Cook rice, stir-fry in a hot wok with scrambled egg, peas, soy sauce, and spring onions." },
-        { id: 25, name: "Roasted Veg & Herb Couscous", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegan", calories: 460, ingredients: ["courgette", "red onion", "peppers", "couscous", "vegetable stock"], instructions: "Roast chopped veg for 25 mins, fluff couscous with hot stock, and toss together." },
-        { id: 26, name: "Shakshuka Baked Eggs", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegetarian", calories: 430, ingredients: ["chopped tomatoes", "eggs", "garlic", "cumin", "crusty bread"], instructions: "Simmer spiced tomatoes for 15 mins, crack eggs into wells, cover until set, and serve with bread." },
+        { id: 7, name: "Slow-Simmered Bean Chili", cuisine: "Mexican", effort: "extra", budget: "broke", diet: "vegan", calories: 510, baseServings: 2,
+          ingredients: [{ name: "red kidney beans", qty: 260, unit: "g" }, { name: "chopped tomatoes", qty: 250, unit: "g" }, { name: "brown onion", qty: 120, unit: "g" }, { name: "chili powder", qty: 2, unit: "tsp" }, { name: "rice", qty: 150, unit: "g" }],
+          instructions: "Finely dice the onion and cook gently in a little oil for 6 minutes until soft. Stir in chili powder for 30 seconds, add chopped tomatoes and drained kidney beans, and simmer on low for 20 minutes until rich. Serve with cooked rice." },
+        { id: 8, name: "Homemade Lentil Dhal", cuisine: "Indian", effort: "extra", budget: "broke", diet: "vegan", calories: 470, baseServings: 2,
+          ingredients: [{ name: "red lentils", qty: 140, unit: "g" }, { name: "onion", qty: 100, unit: "g" }, { name: "garlic cloves", qty: 2, unit: "whole" }, { name: "ground turmeric", qty: 1, unit: "tsp" }, { name: "vegetable stock", qty: 350, unit: "ml" }],
+          instructions: "Rinse the red lentils until water runs clear. Soften chopped onion and minced garlic in a pan for 5 minutes, stir in turmeric, then add lentils and stock. Simmer uncovered for 20–25 minutes, stirring occasionally until creamy." },
+        { id: 9, name: "Crispy Egg Fried Rice", cuisine: "Chinese", effort: "extra", budget: "broke", diet: "vegetarian", calories: 540, baseServings: 2,
+          ingredients: [{ name: "uncooked rice", qty: 140, unit: "g" }, { name: "eggs", qty: 2, unit: "whole" }, { name: "frozen peas", qty: 100, unit: "g" }, { name: "soy sauce", qty: 20, unit: "ml" }, { name: "oil", qty: 15, unit: "ml" }],
+          instructions: "Cook and cool the rice so grains separate easily. Heat oil in a wok over high heat, scramble the beaten eggs until almost set, then add rice, peas, and soy sauce. Stir-fry briskly for 5–6 minutes until hot and lightly toasted." },
+        { id: 25, name: "Roasted Veg & Herb Couscous", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegan", calories: 460, baseServings: 2,
+          ingredients: [{ name: "courgette", qty: 150, unit: "g" }, { name: "bell pepper", qty: 130, unit: "g" }, { name: "couscous", qty: 130, unit: "g" }, { name: "vegetable stock", qty: 160, unit: "ml" }, { name: "olive oil", qty: 15, unit: "ml" }],
+          instructions: "Preheat oven to 200°C (400°F). Toss chopped courgette and pepper with half the olive oil and roast for 22–25 minutes until tender and charred at the edges. Pour boiling stock over couscous, cover for 5 minutes, fluff with a fork, and fold in roasted veg." },
+        { id: 26, name: "Shakshuka Baked Eggs", cuisine: "Mediterranean", effort: "extra", budget: "broke", diet: "vegetarian", calories: 430, baseServings: 2,
+          ingredients: [{ name: "chopped tomatoes", qty: 300, unit: "g" }, { name: "eggs", qty: 4, unit: "whole" }, { name: "garlic cloves", qty: 2, unit: "whole" }, { name: "ground cumin", qty: 1.5, unit: "tsp" }, { name: "olive oil", qty: 15, unit: "ml" }],
+          instructions: "Warm olive oil in a lidded skillet and cook minced garlic and cumin for 1 minute. Pour in chopped tomatoes and simmer for 12 minutes until thickened. Make 4 small wells, crack an egg into each, cover with a lid, and cook 5–7 minutes until whites are set." },
 
         // Normal + Lazy
-        { id: 10, name: "Gnocchi with Tomato & Mozzarella", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 560, ingredients: ["gnocchi", "pasta sauce", "mozzarella"], instructions: "Pan-fry or boil gnocchi for 3 mins, toss with heated pasta sauce and torn mozzarella." },
-        { id: 11, name: "Teriyaki Salmon & Microwave Rice", cuisine: "Japanese", effort: "lazy", budget: "normal", diet: "gluten-free", calories: 580, ingredients: ["salmon fillets", "teriyaki sauce", "microwave rice", "tenderstem broccoli"], instructions: "Air-fry or pan-sear salmon glazed in teriyaki for 10 mins; steam broccoli and heat rice." },
-        { id: 12, name: "Halloumi & Peppers Fajitas", cuisine: "Mexican", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 610, ingredients: ["halloumi", "bell peppers", "fajita seasoning", "tortilla wraps"], instructions: "Fry sliced halloumi and peppers with fajita spice for 8 mins; serve in warm wraps." },
-        { id: 13, name: "Prawn & Garlic Spaghetti", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "any", calories: 530, ingredients: ["spaghetti", "king prawns", "garlic", "chili flakes", "olive oil"], instructions: "Boil spaghetti; fry prawns in olive oil, garlic, and chili for 3 mins, then toss together." },
-        { id: 27, name: "Crispy Chicken Caesar Wraps", cuisine: "American", effort: "lazy", budget: "normal", diet: "any", calories: 570, ingredients: ["breaded chicken goujons", "tortilla wraps", "romaine lettuce", "caesar dressing", "parmesan"], instructions: "Air-fry or bake goujons for 12 mins, slice, and wrap with lettuce, parmesan, and dressing." },
-        { id: 28, name: "Pesto & Sundried Tomato Tortellini", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 550, ingredients: ["fresh tortellini", "green pesto", "sundried tomatoes", "spinach"], instructions: "Boil tortellini for 3 mins, drain, and toss with pesto, sundried tomatoes, and wilted spinach." },
+        { id: 10, name: "Gnocchi with Tomato & Mozzarella", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 560, baseServings: 2,
+          ingredients: [{ name: "fresh gnocchi", qty: 350, unit: "g" }, { name: "tomato pasta sauce", qty: 220, unit: "g" }, { name: "mozzarella", qty: 100, unit: "g" }],
+          instructions: "Simmer gnocchi in salted water for 2–3 minutes until they float, or pan-fry in a splash of oil until golden. Stir in the tomato pasta sauce until bubbling, tear the mozzarella over the top, and cover for 1 minute until melted." },
+        { id: 11, name: "Teriyaki Salmon & Microwave Rice", cuisine: "Japanese", effort: "lazy", budget: "normal", diet: "gluten-free", calories: 580, baseServings: 2,
+          ingredients: [{ name: "salmon fillets", qty: 260, unit: "g" }, { name: "teriyaki glaze", qty: 50, unit: "ml" }, { name: "cooked jasmine rice", qty: 250, unit: "g" }, { name: "tenderstem broccoli", qty: 140, unit: "g" }],
+          instructions: "Pan-sear or air-fry the salmon fillets for 8–10 minutes until cooked through, brushing with teriyaki glaze in the final 2 minutes. Steam or microwave the broccoli for 4 minutes and heat the rice, then plate together." },
+        { id: 12, name: "Halloumi & Peppers Fajitas", cuisine: "Mexican", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 610, baseServings: 2,
+          ingredients: [{ name: "halloumi cheese", qty: 180, unit: "g" }, { name: "mixed peppers", qty: 200, unit: "g" }, { name: "fajita seasoning", qty: 20, unit: "g" }, { name: "tortilla wraps", qty: 4, unit: "whole" }],
+          instructions: "Slice the halloumi and peppers into strips. Pan-fry in a little oil for 6–8 minutes until peppers soften and halloumi browns, then toss with fajita seasoning and 2 tbsp water for 1 minute. Warm the wraps and spoon the hot filling inside." },
+        { id: 13, name: "Prawn & Garlic Spaghetti", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "any", calories: 530, baseServings: 2,
+          ingredients: [{ name: "spaghetti", qty: 180, unit: "g" }, { name: "peeled king prawns", qty: 200, unit: "g" }, { name: "garlic cloves", qty: 3, unit: "whole" }, { name: "olive oil", qty: 20, unit: "ml" }],
+          instructions: "Cook the spaghetti in boiling salted water until al dente, reserving a splash of pasta water. Meanwhile heat olive oil in a frying pan, add sliced garlic for 30 seconds, then fry prawns for 2–3 minutes until pink. Toss drained pasta and prawns together." },
+        { id: 27, name: "Crispy Chicken Caesar Wraps", cuisine: "American", effort: "lazy", budget: "normal", diet: "any", calories: 570, baseServings: 2,
+          ingredients: [{ name: "crispy chicken goujons", qty: 220, unit: "g" }, { name: "romaine lettuce", qty: 100, unit: "g" }, { name: "caesar dressing", qty: 40, unit: "ml" }, { name: "tortilla wraps", qty: 2, unit: "whole" }],
+          instructions: "Bake or air-fry the chicken goujons for 12–14 minutes until crisp and hot through. Shred the romaine lettuce and toss with caesar dressing. Slice the goujons, layer with lettuce on warm wraps, and roll up to serve." },
+        { id: 28, name: "Pesto & Sundried Tomato Tortellini", cuisine: "Italian", effort: "lazy", budget: "normal", diet: "vegetarian", calories: 550, baseServings: 2,
+          ingredients: [{ name: "fresh tortellini", qty: 300, unit: "g" }, { name: "green pesto", qty: 45, unit: "g" }, { name: "sundried tomatoes", qty: 50, unit: "g" }, { name: "baby spinach", qty: 60, unit: "g" }],
+          instructions: "Boil the tortellini for 3–4 minutes until tender and drain, keeping a splash of cooking water. Stir in the pesto, chopped sundried tomatoes, and baby spinach until the spinach wilts into the warm pasta." },
 
         // Normal + Extra Time
-        { id: 14, name: "Classic Spaghetti Carbonara", cuisine: "Italian", effort: "extra", budget: "normal", diet: "any", calories: 650, ingredients: ["spaghetti", "bacon lardons", "eggs", "parmesan"], instructions: "Boil pasta, crisp bacon, toss off-heat with beaten egg and parmesan using pasta water." },
-        { id: 15, name: "Caprese Baked Chicken", cuisine: "Italian", effort: "extra", budget: "normal", diet: "gluten-free", calories: 550, ingredients: ["chicken breast", "mozzarella", "cherry tomatoes", "pesto", "baby potatoes"], instructions: "Bake chicken topped with pesto, tomatoes, and mozzarella for 25 mins alongside roasted potatoes." },
-        { id: 16, name: "Thai Green Chicken Curry", cuisine: "Thai", effort: "extra", budget: "normal", diet: "gluten-free", calories: 620, ingredients: ["chicken breast", "thai green curry paste", "coconut milk", "sugar snap peas", "jasmine rice"], instructions: "Fry curry paste, simmer diced chicken in coconut milk for 15 mins, add veg and serve with rice." },
-        { id: 29, name: "Honey Mustard Sausage Traybake", cuisine: "British", effort: "extra", budget: "normal", diet: "gluten-free", calories: 640, ingredients: ["pork sausages", "baby potatoes", "red onion", "wholegrain mustard", "honey"], instructions: "Toss sausages, potatoes, and onion in honey mustard and roast at 200°C for 30 mins." },
-        { id: 30, name: "Beef & Black Bean Stir-Fry", cuisine: "Chinese", effort: "extra", budget: "normal", diet: "any", calories: 590, ingredients: ["beef strips", "black bean sauce", "bell peppers", "broccoli", "rice"], instructions: "Sear beef strips on high heat, stir-fry peppers and broccoli, toss in sauce, and serve with rice." },
+        { id: 14, name: "Classic Spaghetti Carbonara", cuisine: "Italian", effort: "extra", budget: "normal", diet: "any", calories: 650, baseServings: 2,
+          ingredients: [{ name: "spaghetti", qty: 180, unit: "g" }, { name: "bacon lardons", qty: 120, unit: "g" }, { name: "egg yolks", qty: 3, unit: "whole" }, { name: "parmesan cheese", qty: 50, unit: "g" }],
+          instructions: "Whisk egg yolks with grated parmesan and black pepper in a bowl. Cook spaghetti in boiling salted water while crisping bacon lardons in a pan for 6–7 minutes. Turn off heat under bacon, add drained pasta and a splash of pasta water, then stir in the egg mixture off the flame so it turns glossy without scrambling." },
+        { id: 15, name: "Caprese Baked Chicken", cuisine: "Italian", effort: "extra", budget: "normal", diet: "gluten-free", calories: 550, baseServings: 2,
+          ingredients: [{ name: "chicken breasts", qty: 300, unit: "g" }, { name: "mozzarella", qty: 100, unit: "g" }, { name: "cherry tomatoes", qty: 150, unit: "g" }, { name: "pesto", qty: 30, unit: "g" }],
+          instructions: "Preheat oven to 200°C (400°F). Place chicken breasts in a baking dish, spread pesto over each, top with halved cherry tomatoes and sliced mozzarella, and bake for 22–25 minutes until chicken is cooked through and cheese is bubbling." },
+        { id: 16, name: "Thai Green Chicken Curry", cuisine: "Thai", effort: "extra", budget: "normal", diet: "gluten-free", calories: 620, baseServings: 2,
+          ingredients: [{ name: "chicken breast", qty: 280, unit: "g" }, { name: "thai green curry paste", qty: 40, unit: "g" }, { name: "coconut milk", qty: 250, unit: "ml" }, { name: "sugar snap peas", qty: 100, unit: "g" }, { name: "jasmine rice", qty: 140, unit: "g" }],
+          instructions: "Start cooking the jasmine rice. Fry the Thai green curry paste in a splash of oil for 1 minute, add diced chicken and coat well, then pour in coconut milk. Simmer gently for 14–15 minutes, adding sugar snap peas for the final 3 minutes before serving over rice." },
+        { id: 29, name: "Honey Mustard Sausage Traybake", cuisine: "British", effort: "extra", budget: "normal", diet: "gluten-free", calories: 640, baseServings: 2,
+          ingredients: [{ name: "pork sausages", qty: 4, unit: "whole" }, { name: "baby potatoes", qty: 250, unit: "g" }, { name: "red onion", qty: 100, unit: "g" }, { name: "wholegrain mustard", qty: 15, unit: "ml" }, { name: "honey", qty: 15, unit: "ml" }],
+          instructions: "Preheat oven to 200°C (400°F). Halve baby potatoes and wedge the red onion on a roasting tray with sausages and a drizzle of oil; roast for 15 minutes. Whisk honey and mustard, drizzle over the tray, and roast another 15 minutes until browned and cooked through." },
+        { id: 30, name: "Beef & Black Bean Stir-Fry", cuisine: "Chinese", effort: "extra", budget: "normal", diet: "any", calories: 590, baseServings: 2,
+          ingredients: [{ name: "beef steak strips", qty: 240, unit: "g" }, { name: "black bean sauce", qty: 90, unit: "g" }, { name: "bell peppers", qty: 160, unit: "g" }, { name: "broccoli florets", qty: 140, unit: "g" }, { name: "rice", qty: 140, unit: "g" }],
+          instructions: "Cook the rice according to pack instructions. Sear sliced beef strips in a hot wok for 3 minutes, remove to a plate, then stir-fry peppers and broccoli for 5 minutes. Return beef with black bean sauce and toss for 2 minutes until piping hot." },
 
         // Treat + Lazy
-        { id: 17, name: "Pan-Seared Steak & Bistro Salad", cuisine: "French", effort: "lazy", budget: "treat", diet: "gluten-free", calories: 640, ingredients: ["sirloin steak", "bistro salad bag", "cherry tomatoes", "balsamic glaze"], instructions: "Sear steak in a smoking-hot pan 2–3 mins per side, rest, and serve over dressed salad." },
-        { id: 18, name: "Burrata, Parma Ham & Sourdough", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "any", calories: 590, ingredients: ["burrata", "parma ham", "sourdough bread", "rocket", "olive oil"], instructions: "Toast thick sourdough slices and plate with torn burrata, parma ham, rocket, and olive oil." },
-        { id: 19, name: "Garlic Butter King Prawns & Crusty Bread", cuisine: "Spanish", effort: "lazy", budget: "treat", diet: "any", calories: 570, ingredients: ["jumbo king prawns", "butter", "garlic", "parsley", "ciabatta"], instructions: "Sizzle prawns in garlic herb butter for 4 mins; mop up juices with warm ciabatta." },
-        { id: 31, name: "Smoked Salmon & Avocado Bagels", cuisine: "American", effort: "lazy", budget: "treat", diet: "any", calories: 540, ingredients: ["smoked salmon", "bagels", "avocado", "cream cheese", "lemon"], instructions: "Toast bagels, spread cream cheese, layer sliced avocado and smoked salmon with black pepper and lemon." },
-        { id: 32, name: "Truffle Mushroom Gnocchi", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "vegetarian", calories: 610, ingredients: ["gnocchi", "chestnut mushrooms", "truffle oil", "parmesan", "creme fraiche"], instructions: "Pan-fry gnocchi and sliced mushrooms until golden, stir through creme fraiche, parmesan, and truffle oil." },
+        { id: 17, name: "Pan-Seared Steak & Bistro Salad", cuisine: "French", effort: "lazy", budget: "treat", diet: "gluten-free", calories: 640, baseServings: 2,
+          ingredients: [{ name: "sirloin steaks", qty: 340, unit: "g" }, { name: "mixed salad leaves", qty: 100, unit: "g" }, { name: "cherry tomatoes", qty: 100, unit: "g" }, { name: "olive oil", qty: 20, unit: "ml" }],
+          instructions: "Season steaks generously with salt and black pepper. Sear in a hot oiled skillet for 2–3 minutes per side for medium-rare (adjust to taste), rest for 4 minutes on a warm plate, and serve alongside dressed salad leaves and halved cherry tomatoes." },
+        { id: 18, name: "Burrata, Parma Ham & Sourdough", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "any", calories: 590, baseServings: 2,
+          ingredients: [{ name: "burrata cheese", qty: 150, unit: "g" }, { name: "parma ham", qty: 80, unit: "g" }, { name: "sourdough bread", qty: 140, unit: "g" }, { name: "rocket leaves", qty: 60, unit: "g" }, { name: "olive oil", qty: 15, unit: "ml" }],
+          instructions: "Toast thick slices of sourdough until golden and crisp. Arrange rocket leaves and draped parma ham on plates, tear the creamy burrata over the top, drizzle with olive oil and cracked black pepper, and serve with warm sourdough." },
+        { id: 19, name: "Garlic Butter King Prawns & Crusty Bread", cuisine: "Spanish", effort: "lazy", budget: "treat", diet: "any", calories: 570, baseServings: 2,
+          ingredients: [{ name: "jumbo king prawns", qty: 240, unit: "g" }, { name: "unsalted butter", qty: 35, unit: "g" }, { name: "garlic cloves", qty: 3, unit: "whole" }, { name: "ciabatta bread", qty: 140, unit: "g" }],
+          instructions: "Warm the ciabatta slices until crisp outside and soft inside. Melt butter in a skillet over medium-high heat, add minced garlic for 30 seconds, and cook the king prawns for 3–4 minutes until pink and juicy. Serve immediately with bread to dip in the garlic butter." },
+        { id: 31, name: "Smoked Salmon & Avocado Bagels", cuisine: "American", effort: "lazy", budget: "treat", diet: "any", calories: 540, baseServings: 2,
+          ingredients: [{ name: "bagels", qty: 2, unit: "whole" }, { name: "smoked salmon", qty: 100, unit: "g" }, { name: "ripe avocado", qty: 140, unit: "g" }, { name: "cream cheese", qty: 60, unit: "g" }],
+          instructions: "Slice and toast the bagels to your liking. Spread cream cheese across the cut halves, top with sliced or mashed avocado and folded smoked salmon, and finish with freshly ground black pepper." },
+        { id: 32, name: "Truffle Mushroom Gnocchi", cuisine: "Italian", effort: "lazy", budget: "treat", diet: "vegetarian", calories: 610, baseServings: 2,
+          ingredients: [{ name: "gnocchi", qty: 320, unit: "g" }, { name: "chestnut mushrooms", qty: 180, unit: "g" }, { name: "parmesan cheese", qty: 40, unit: "g" }, { name: "butter", qty: 20, unit: "g" }],
+          instructions: "Slice the mushrooms and pan-fry in butter for 6–7 minutes until golden. Add the gnocchi directly to the pan and cook 4–5 minutes until lightly crisp on the outside, then stir through grated parmesan and season well." },
 
         // Treat + Extra Time
-        { id: 20, name: "Steak, Homemade Wedges & Asparagus", cuisine: "British", effort: "extra", budget: "treat", diet: "gluten-free", calories: 720, ingredients: ["ribeye steak", "potatoes", "asparagus", "garlic butter"], instructions: "Roast seasoned potato wedges for 30 mins, sear ribeye to liking, and griddle asparagus." },
-        { id: 21, name: "Herb-Crusted Baked Salmon & Asparagus", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 600, ingredients: ["salmon fillets", "asparagus", "baby potatoes", "lemon", "dill"], instructions: "Roast baby potatoes, then bake lemon-dill salmon and asparagus for 15 mins." },
-        { id: 22, name: "Creamy Wild Mushroom Risotto", cuisine: "Italian", effort: "extra", budget: "treat", diet: "vegetarian", calories: 660, ingredients: ["arborio rice", "wild mushrooms", "vegetable stock", "parmesan", "white wine"], instructions: "Sauté mushrooms, toast arborio rice, and ladle in warm stock gradually for 25 mins with parmesan." },
-        { id: 33, name: "Harissa Lamb Chops & Couscous", cuisine: "Moroccan", effort: "extra", budget: "treat", diet: "any", calories: 690, ingredients: ["lamb chops", "harissa paste", "couscous", "pomegranate seeds", "mint"], instructions: "Rub lamb chops with harissa, pan-sear and roast for 12 mins, serve over minted pomegranate couscous." },
-        { id: 34, name: "Seared Sea Bass with Crushed New Potatoes", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 580, ingredients: ["sea bass fillets", "new potatoes", "butter", "capers", "lemon"], instructions: "Boil and crush new potatoes with butter; pan-fry sea bass skin-side down until crisp and finish with caper butter." }
+        { id: 20, name: "Steak, Homemade Wedges & Asparagus", cuisine: "British", effort: "extra", budget: "treat", diet: "gluten-free", calories: 720, baseServings: 2,
+          ingredients: [{ name: "ribeye steaks", qty: 360, unit: "g" }, { name: "potatoes", qty: 350, unit: "g" }, { name: "asparagus spears", qty: 140, unit: "g" }, { name: "butter", qty: 25, unit: "g" }],
+          instructions: "Preheat oven to 200°C (400°F). Cut potatoes into wedges, toss with oil and seasoning, and roast for 25–30 minutes until crisp. Sear the ribeye steaks in a hot pan for 3–4 minutes per side and rest. Blanch or griddle asparagus for 4 minutes and baste steaks with butter before serving." },
+        { id: 21, name: "Herb-Crusted Baked Salmon & Asparagus", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 600, baseServings: 2,
+          ingredients: [{ name: "salmon fillets", qty: 280, unit: "g" }, { name: "asparagus spears", qty: 140, unit: "g" }, { name: "baby potatoes", qty: 240, unit: "g" }, { name: "olive oil", qty: 20, unit: "ml" }],
+          instructions: "Preheat oven to 190°C (375°F). Toss baby potatoes in oil and roast for 15 minutes, then add salmon fillets and trimmed asparagus to the tray. Bake for a further 12–15 minutes until salmon flakes easily and asparagus is tender." },
+        { id: 22, name: "Creamy Wild Mushroom Risotto", cuisine: "Italian", effort: "extra", budget: "treat", diet: "vegetarian", calories: 660, baseServings: 2,
+          ingredients: [{ name: "arborio risotto rice", qty: 160, unit: "g" }, { name: "mixed wild mushrooms", qty: 200, unit: "g" }, { name: "hot vegetable stock", qty: 500, unit: "ml" }, { name: "parmesan cheese", qty: 45, unit: "g" }, { name: "butter", qty: 20, unit: "g" }],
+          instructions: "Sauté torn wild mushrooms in a little butter for 6 minutes and set aside. Toast arborio rice in the pan for 1 minute, then add hot stock a ladle at a time over 20–22 minutes, stirring until absorbed and rice is creamy yet al dente. Fold mushrooms, remaining butter, and parmesan through before serving." },
+        { id: 33, name: "Harissa Lamb Chops & Couscous", cuisine: "Moroccan", effort: "extra", budget: "treat", diet: "any", calories: 690, baseServings: 2,
+          ingredients: [{ name: "lamb chops", qty: 300, unit: "g" }, { name: "harissa paste", qty: 30, unit: "g" }, { name: "couscous", qty: 130, unit: "g" }, { name: "hot stock", qty: 160, unit: "ml" }],
+          instructions: "Coat lamb chops with harissa paste and a pinch of salt. Sear and cook in a hot skillet or oven for 10–12 minutes until cooked to your liking, then rest for 5 minutes. Cover couscous with hot stock for 5 minutes, fluff with a fork, and serve with the lamb chops." },
+        { id: 34, name: "Seared Sea Bass with Crushed New Potatoes", cuisine: "Mediterranean", effort: "extra", budget: "treat", diet: "gluten-free", calories: 580, baseServings: 2,
+          ingredients: [{ name: "sea bass fillets", qty: 280, unit: "g" }, { name: "new potatoes", qty: 260, unit: "g" }, { name: "butter", qty: 25, unit: "g" }, { name: "olive oil", qty: 15, unit: "ml" }],
+          instructions: "Boil new potatoes in salted water for 14–16 minutes until tender, drain, lightly crush with a fork, and toss with butter. Pat sea bass fillets dry, score skin lightly, and pan-fry skin-side down in oil for 4 minutes until crisp; flip for 1–2 minutes until opaque and serve over the potatoes." }
     ];
 
     const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    const STORAGE_KEY = "lazychef_state_v4";
+    const STORAGE_KEY = "lazychef_state_v5";
 
     let state = {
         activeTab: 'plan',
@@ -600,7 +888,10 @@
         bannedIngredients: [],
         swipeIndex: 0,
         importedRecipes: [],
-        apiKey: ''
+        apiKey: '',
+        unitSystem: 'metric', // 'metric' | 'imperial'
+        detailServings: 2,
+        activeDetailRecipe: null
     };
 
     function saveState() {
@@ -616,7 +907,8 @@
                 favourites: state.favourites,
                 bannedIngredients: state.bannedIngredients,
                 importedRecipes: state.importedRecipes,
-                apiKey: state.apiKey
+                apiKey: state.apiKey,
+                unitSystem: state.unitSystem
             }));
         } catch (e) {}
     }
@@ -730,15 +1022,26 @@
         return arr[Math.floor(Math.random() * arr.length)];
     }
 
+    function getIngredientName(ing) {
+        return typeof ing === 'string' ? ing : (ing?.name || '');
+    }
+
+    function formatIngredientChipText(ing) {
+        if (typeof ing === 'string') return ing;
+        const qtyStr = ing.qty ? `${ing.qty}${ing.unit && ing.unit !== 'whole' ? ' ' + ing.unit : ''}` : '';
+        return qtyStr ? `${ing.name} (${qtyStr})` : ing.name;
+    }
+
     function isRecipeAllowed(recipe) {
         if (!recipe || !Array.isArray(recipe.ingredients)) return false;
         if (state.bannedIngredients.length === 0) return true;
-        return !recipe.ingredients.some(ing =>
-            state.bannedIngredients.some(banned =>
-                ing.toLowerCase().includes(banned.toLowerCase()) ||
-                banned.toLowerCase().includes(ing.toLowerCase())
-            )
-        );
+        return !recipe.ingredients.some(ing => {
+            const name = getIngredientName(ing).toLowerCase();
+            return state.bannedIngredients.some(banned =>
+                name.includes(banned.toLowerCase()) ||
+                banned.toLowerCase().includes(name)
+            );
+        });
     }
 
     function getEligiblePool() {
@@ -804,6 +1107,199 @@
         renderMealPlan();
     }
 
+    // --- Recipe Detail View: Servings, Metric/Imperial & Step-by-Step ---
+
+    function openRecipeDetailById(recipeId) {
+        const all = [
+            ...RECIPE_VAULT,
+            ...state.importedRecipes,
+            ...state.favourites,
+            ...state.plan.map(p => p.recipe).filter(Boolean)
+        ];
+        const found = all.find(r => r.id === recipeId);
+        if (!found) return;
+        state.activeDetailRecipe = found;
+        state.detailServings = found.baseServings || 2;
+        document.getElementById('recipeDetailOverlay').classList.add('active');
+        renderRecipeDetail();
+    }
+
+    function closeRecipeDetail() {
+        document.getElementById('recipeDetailOverlay').classList.remove('active');
+        state.activeDetailRecipe = null;
+    }
+
+    function changeDetailServings(delta) {
+        state.detailServings = Math.max(1, Math.min(12, (state.detailServings || 2) + delta));
+        renderRecipeDetail();
+    }
+
+    function setDetailServingsExact(count) {
+        state.detailServings = Math.max(1, Math.min(12, count));
+        renderRecipeDetail();
+    }
+
+    function setUnitSystem(system) {
+        state.unitSystem = system;
+        saveState();
+        renderRecipeDetail();
+    }
+
+    function formatScaledIngredient(ing, factor) {
+        if (typeof ing === 'string') {
+            return factor !== 1 ? `${ing} (${factor}x)` : ing;
+        }
+        const rawQty = (ing.qty || 0) * factor;
+        const unit = (ing.unit || '').toLowerCase();
+
+        if (!rawQty) {
+            return ing.name;
+        }
+
+        if (state.unitSystem === 'imperial') {
+            if (unit === 'g') {
+                const oz = rawQty / 28.3495;
+                if (oz >= 16) {
+                    const lbs = (rawQty / 453.592).toFixed(2).replace(/\.00$/, '');
+                    return `${lbs} lb ${ing.name}`;
+                }
+                return `${Math.max(0.5, Math.round(oz * 2) / 2)} oz ${ing.name}`;
+            }
+            if (unit === 'ml') {
+                if (rawQty >= 240) {
+                    const cups = (rawQty / 236.588).toFixed(1).replace(/\.0$/, '');
+                    return `${cups} cup${cups === '1' ? '' : 's'} ${ing.name}`;
+                }
+                const flOz = (rawQty / 29.5735).toFixed(1).replace(/\.0$/, '');
+                return `${flOz} fl oz ${ing.name}`;
+            }
+            const rounded = Math.max(0.5, Math.round(rawQty * 2) / 2);
+            const unitLabel = unit === 'whole' ? '' : ` ${unit}`;
+            return `${rounded}${unitLabel} ${ing.name}`;
+        }
+
+        // Metric display
+        const roundedMetric = unit === 'whole'
+            ? Math.max(1, Math.round(rawQty))
+            : (rawQty >= 10 ? Math.round(rawQty) : Math.round(rawQty * 10) / 10);
+        const unitLabel = unit === 'whole' ? '' : ` ${unit}`;
+        return `${roundedMetric}${unitLabel} ${ing.name}`;
+    }
+
+    function convertInstructionsText(text) {
+        if (!text) return [];
+        let processed = text;
+
+        if (state.unitSystem === 'imperial') {
+            processed = processed.replace(/(\d{3})\s*°C/g, (_, c) => {
+                const f = Math.round((Number(c) * 9) / 5 + 32);
+                return `${Math.round(f / 5) * 5}°F`;
+            });
+        } else {
+            processed = processed.replace(/(\d{3})\s*°F/g, (_, f) => {
+                const c = Math.round(((Number(f) - 32) * 5) / 9);
+                return `${Math.round(c / 5) * 5}°C`;
+            });
+        }
+
+        // Split into clear numbered steps on sentence boundaries
+        const rawSteps = processed
+            .split(/(?<=[.!?])\s+(?=[A-Z])/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        return rawSteps.length > 0 ? rawSteps : [processed];
+    }
+
+    function renderRecipeDetail() {
+        const recipe = state.activeDetailRecipe;
+        const container = document.getElementById('recipeDetailContent');
+        if (!recipe || !container) return;
+
+        const baseServings = recipe.baseServings || 2;
+        const servings = state.detailServings || baseServings;
+        const factor = servings / baseServings;
+        const scaledCalories = Math.round((recipe.calories || 500) * factor);
+        const steps = convertInstructionsText(recipe.instructions);
+        const isFav = state.favourites.some(f => f.id === recipe.id);
+
+        container.innerHTML = `
+            <div class="card">
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.4rem;">
+                    <span class="day-badge">${recipe.budget.toUpperCase()} • ${recipe.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>
+                    ${recipe.cuisine ? `<span class="cuisine-badge">${recipe.cuisine}</span>` : ''}
+                    ${recipe.source ? `<span class="source-badge">${recipe.source}</span>` : ''}
+                </div>
+                <h2 style="margin:0.25rem 0 0.4rem 0; font-size:1.35rem;">${recipe.name}</h2>
+                <p class="helper-text" style="margin-bottom:0.85rem;">
+                    Approx. <strong>${scaledCalories} kcal</strong> total for ${servings} serving${servings === 1 ? '' : 's'}
+                </p>
+
+                <div class="servings-box">
+                    <div>
+                        <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;">Servings</div>
+                        <div class="stepper">
+                            <button onclick="changeDetailServings(-1)" aria-label="Decrease servings">−</button>
+                            <span>${servings}</span>
+                            <button onclick="changeDetailServings(1)" aria-label="Increase servings">+</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                        <button class="action-btn" onclick="setDetailServingsExact(1)">1p</button>
+                        <button class="action-btn" onclick="setDetailServingsExact(2)">2p</button>
+                        <button class="action-btn" onclick="setDetailServingsExact(4)">4p</button>
+                        <button class="action-btn fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavourite(${recipe.id}); renderRecipeDetail();">${isFav ? '❤️ Saved' : '🤍 Save'}</button>
+                    </div>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;">Measurement System</div>
+                <div class="pill-group" style="margin-bottom:0;">
+                    <button class="pill-btn ${state.unitSystem === 'metric' ? 'active' : ''}" onclick="setUnitSystem('metric')">Metric (g, ml, °C)</button>
+                    <button class="pill-btn ${state.unitSystem === 'imperial' ? 'active' : ''}" onclick="setUnitSystem('imperial')">Imperial (oz/lb, fl oz, °F)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; margin-bottom:0.4rem;">Ingredients (${servings} serving${servings === 1 ? '' : 's'})</h3>
+                <div>
+                    ${recipe.ingredients.map(ing => `
+                        <label class="checklist-item">
+                            <input type="checkbox">
+                            <span>${formatScaledIngredient(ing, factor)}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; margin-bottom:0.4rem;">Step-by-Step Instructions</h3>
+                <div>
+                    ${steps.map((step, idx) => `
+                        <div class="step-row">
+                            <span class="step-num">${idx + 1}</span>
+                            <div style="font-size:0.94rem; line-height:1.45; flex:1;">${step}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function shareActiveDetailRecipe() {
+        const recipe = state.activeDetailRecipe;
+        if (!recipe) return;
+        const baseServings = recipe.baseServings || 2;
+        const factor = (state.detailServings || baseServings) / baseServings;
+        const ingLines = recipe.ingredients.map(i => `- ${formatScaledIngredient(i, factor)}`).join('\n');
+        const shareText = `${recipe.name} (${state.detailServings} servings)\n\nIngredients:\n${ingLines}\n\nInstructions:\n${recipe.instructions}`;
+        if (navigator.share) {
+            navigator.share({ title: recipe.name, text: shareText }).catch(console.error);
+        } else {
+            navigator.clipboard.writeText(shareText);
+            alert("Recipe copied to clipboard!");
+        }
+    }
+
     // --- Online & Gemini AI Recipe Helpers ---
 
     async function callGeminiJSON(promptText) {
@@ -844,9 +1340,6 @@
         const cleanInstructions = (meal.strInstructions || '')
             .replace(/\r?\n+/g, ' ')
             .trim();
-        const shortInstructions = cleanInstructions.length > 260
-            ? cleanInstructions.slice(0, 257) + '...'
-            : cleanInstructions;
 
         return {
             id: Number(meal.idMeal) + 100000,
@@ -856,8 +1349,9 @@
             effort: effort,
             diet: meal.strCategory === 'Vegetarian' ? 'vegetarian' : (meal.strCategory === 'Vegan' ? 'vegan' : 'any'),
             calories: 550,
+            baseServings: 2,
             ingredients: ingredients.length ? ingredients : ['assorted ingredients'],
-            instructions: shortInstructions || 'Follow standard preparation steps.',
+            instructions: cleanInstructions || 'Follow standard preparation steps.',
             source: sourceLabel
         };
     }
@@ -904,7 +1398,7 @@ Constraints:
 - NEVER include any of these banned ingredients: ${state.bannedIngredients.join(', ') || 'none'}
 - "broke" means cheap pantry/budget ingredients; "normal" means everyday mid-range ingredients; "treat" means premium ingredients.
 - "lazy" means under 15 mins / minimal prep; "extra" means 25-40 mins home cooking.
-Return ONLY a JSON array of objects with exact keys: "day", "name", "cuisine", "budget", "effort", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentence string).`;
+Return ONLY a JSON array of objects with exact keys: "day", "name", "cuisine", "budget", "effort", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (clear step-by-step string).`;
 
                 const generated = await callGeminiJSON(prompt);
                 if (Array.isArray(generated) && generated.length > 0) {
@@ -918,6 +1412,7 @@ Return ONLY a JSON array of objects with exact keys: "day", "name", "cuisine", "
                             effort: slot.effort,
                             diet: g.diet || state.diet,
                             calories: Number(g.calories) || 550,
+                            baseServings: 2,
                             ingredients: Array.isArray(g.ingredients) ? g.ingredients : ['custom ingredients'],
                             instructions: g.instructions || 'Cook and serve.',
                             source: 'AI'
@@ -988,7 +1483,7 @@ Budget tier: "${item.budget}" (broke=cheap, normal=everyday, treat=premium).
 Effort tier: "${item.effort}" (lazy=under 15 mins, extra=25-40 mins).
 Diet: ${state.diet}. Max calories: ${state.calorieMode ? state.calorieCap : 'any'}.
 Banned ingredients (MUST NOT USE): ${state.bannedIngredients.join(', ') || 'none'}.
-Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (1-2 sentences).`;
+Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (clear step-by-step string).`;
                 const g = await callGeminiJSON(prompt);
                 if (g && g.name) {
                     newRecipe = {
@@ -999,6 +1494,7 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
                         effort: item.effort,
                         diet: g.diet || state.diet,
                         calories: Number(g.calories) || 550,
+                        baseServings: 2,
                         ingredients: Array.isArray(g.ingredients) ? g.ingredients : ['ingredients'],
                         instructions: g.instructions || 'Prepare and serve.',
                         source: 'AI'
@@ -1069,12 +1565,15 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const card = document.createElement('div');
             card.className = 'card meal-card';
             card.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
-                    <div>
-                        <span class="day-badge">${item.day}</span>${cuisineBadge}${sourceBadge}
-                        <h3 style="margin: 0.2rem 0 0 0;">${item.recipe.name}</h3>
+                <div class="meal-card-header">
+                    <div class="meal-title-block">
+                        <div>
+                            <span class="day-badge">${item.day}</span>${cuisineBadge}${sourceBadge}
+                        </div>
+                        <h3 class="meal-title-link" onclick="openRecipeDetailById(${item.recipe.id})">${item.recipe.name}</h3>
                     </div>
-                    <div style="display: flex; gap: 0.3rem; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
+                    <div class="meal-actions">
+                        <button class="action-btn" onclick="openRecipeDetailById(${item.recipe.id})" title="Full recipe &amp; steps">📖 Cook</button>
                         <button class="action-btn" onclick="swapDayMeal(${index})" title="Swap from vault">🔄 Swap</button>
                         <button class="action-btn ai-mini" onclick="aiSwapSingleDay(${index})" title="Fetch fresh AI/online meal">✨ New</button>
                         <button class="action-btn fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavourite(${item.recipe.id})">❤️</button>
@@ -1094,9 +1593,9 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
                     </div>
                 </div>
 
-                <p style="margin: 0.5rem 0; font-size: 0.92rem;"><strong>Instructions:</strong> ${item.recipe.instructions}</p>
+                <p style="margin: 0.5rem 0; font-size: 0.92rem; line-height: 1.45;"><strong>Summary:</strong> ${item.recipe.instructions}</p>
                 ${state.calorieMode ? `<p style="margin: 0.25rem 0 0.5rem 0; font-size: 0.85rem; color: var(--text-muted);"><strong>Calories:</strong> ${item.recipe.calories} kcal</p>` : ''}
-                <div>${item.recipe.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('')}</div>
+                <div>${item.recipe.ingredients.map(i => `<span class="ingredient-chip">${formatIngredientChipText(i)}</span>`).join('')}</div>
             `;
             container.appendChild(card);
         });
@@ -1131,12 +1630,18 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3 style="margin:0;">${recipe.name}${cuisineBadge}</h3>
-                    <button class="action-btn fav-btn active" onclick="toggleFavourite(${recipe.id})">Remove</button>
+                <div class="meal-card-header">
+                    <div class="meal-title-block">
+                        <div>${cuisineBadge}</div>
+                        <h3 class="meal-title-link" onclick="openRecipeDetailById(${recipe.id})">${recipe.name}</h3>
+                    </div>
+                    <div class="meal-actions">
+                        <button class="action-btn" onclick="openRecipeDetailById(${recipe.id})">📖 Cook</button>
+                        <button class="action-btn fav-btn active" onclick="toggleFavourite(${recipe.id})">Remove</button>
+                    </div>
                 </div>
-                <p>${recipe.instructions}</p>
-                <div>${recipe.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('')}</div>
+                <p style="margin: 0.5rem 0; font-size: 0.92rem; line-height: 1.45;">${recipe.instructions}</p>
+                <div>${recipe.ingredients.map(i => `<span class="ingredient-chip">${formatIngredientChipText(i)}</span>`).join('')}</div>
             `;
             container.appendChild(card);
         });
@@ -1188,10 +1693,13 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
         card.innerHTML = `
             <div>
                 <span class="day-badge">${recipe.budget.toUpperCase()} • ${recipe.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>${cuisineBadge}${sourceBadge}
-                <h2>${recipe.name}</h2>
-                <p>${recipe.instructions}</p>
+                <h2 class="meal-title-link" onclick="openRecipeDetailById(${recipe.id})">${recipe.name}</h2>
+                <p style="line-height: 1.45;">${recipe.instructions}</p>
             </div>
-            <div>${recipe.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('')}</div>
+            <div>
+                <div style="margin-bottom:0.5rem;">${recipe.ingredients.map(i => `<span class="ingredient-chip">${formatIngredientChipText(i)}</span>`).join('')}</div>
+                <button class="action-btn" onclick="openRecipeDetailById(${recipe.id})">📖 View Full Recipe &amp; Servings</button>
+            </div>
         `;
         container.appendChild(card);
     }
@@ -1259,15 +1767,20 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-                    <div>
-                        <h3 style="margin:0;">${r.name}${cuisineBadge}${sourceBadge}</h3>
+                <div class="meal-card-header">
+                    <div class="meal-title-block">
+                        <div>
+                            <span class="day-badge">${r.budget.toUpperCase()} • ${r.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>${cuisineBadge}${sourceBadge}
+                        </div>
+                        <h3 class="meal-title-link" onclick="openRecipeDetailById(${r.id})">${r.name}</h3>
                     </div>
-                    <span class="day-badge" style="flex-shrink:0;">${r.budget.toUpperCase()} • ${r.effort === 'lazy' ? '🛋️ Lazy' : '👨‍🍳 Extra'}</span>
                 </div>
-                <p>${r.instructions}</p>
-                <div style="margin-bottom:0.75rem;">${r.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('')}</div>
-                <button class="btn" style="width: auto;" onclick="addToPlanFromSearch(${r.id})">+ Add to Plan</button>
+                <p style="margin:0.5rem 0; line-height:1.45;">${r.instructions}</p>
+                <div style="margin-bottom:0.75rem;">${r.ingredients.map(i => `<span class="ingredient-chip">${formatIngredientChipText(i)}</span>`).join('')}</div>
+                <div class="btn-row">
+                    <button class="btn" onclick="addToPlanFromSearch(${r.id})">+ Add to Plan</button>
+                    <button class="action-btn" style="padding:0.7rem;" onclick="openRecipeDetailById(${r.id})">📖 Full Recipe</button>
+                </div>
             `;
             container.appendChild(card);
         });
@@ -1290,7 +1803,7 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const cuisineMatch = (r.cuisine || '').toLowerCase().includes(queryLower) ||
                 terms.some(t => (r.cuisine || '').toLowerCase().includes(t));
             const ingredientMatch = terms.some(t =>
-                r.ingredients.some(ing => ing.toLowerCase().includes(t))
+                r.ingredients.some(ing => getIngredientName(ing).toLowerCase().includes(t))
             );
             return nameMatch || cuisineMatch || ingredientMatch;
         });
@@ -1312,7 +1825,6 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
                 return;
             }
 
-            // Query by meal name, cuisine/area, and main ingredient in parallel
             const capitalized = primaryTerm.charAt(0).toUpperCase() + primaryTerm.slice(1).toLowerCase();
             const [byNameRes, byAreaRes, byIngRes] = await Promise.all([
                 fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(primaryTerm)}`),
@@ -1329,7 +1841,6 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const detailed = [];
             const seenIds = new Set();
 
-            // 1. Direct full meal matches from search.php?s=
             for (const full of (byNameData?.meals || []).slice(0, 6)) {
                 if (seenIds.has(full.idMeal)) continue;
                 seenIds.add(full.idMeal);
@@ -1342,7 +1853,6 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
                 }
             }
 
-            // 2. Stub matches from cuisine/area or ingredient endpoints (need lookup by idMeal)
             const stubList = [
                 ...(byAreaData?.meals || []),
                 ...(byIngData?.meals || [])
@@ -1389,7 +1899,7 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             const prompt = `Generate 3 distinct, practical dinner recipes matching this user search query (which may be a recipe name, a cuisine, or ingredients): "${rawQuery || 'quick weeknight dinner'}".
 Diet: ${state.diet}.
 Banned ingredients (MUST NOT INCLUDE): ${state.bannedIngredients.join(', ') || 'none'}.
-Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("broke"|"normal"|"treat"), "effort" ("lazy"|"extra"), "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (concise 1-2 sentences).`;
+Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("broke"|"normal"|"treat"), "effort" ("lazy"|"extra"), "diet", "calories" (number), "ingredients" (array of lowercase strings), "instructions" (clear step-by-step string).`;
 
             const generated = await callGeminiJSON(prompt);
             if (Array.isArray(generated)) {
@@ -1402,6 +1912,7 @@ Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("b
                         effort: ['lazy', 'extra'].includes(g.effort) ? g.effort : 'lazy',
                         diet: g.diet || 'any',
                         calories: Number(g.calories) || 550,
+                        baseServings: 2,
                         ingredients: Array.isArray(g.ingredients) ? g.ingredients : ['ingredients'],
                         instructions: g.instructions || 'Cook and enjoy.',
                         source: 'AI'
@@ -1482,7 +1993,10 @@ Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("b
         const ingredientCounts = {};
         state.plan.filter(p => p.status === 'yes').forEach(p => {
             p.recipe.ingredients.forEach(i => {
-                ingredientCounts[i] = (ingredientCounts[i] || 0) + 1;
+                const label = getIngredientName(i);
+                if (label) {
+                    ingredientCounts[label] = (ingredientCounts[label] || 0) + 1;
+                }
             });
         });
 
@@ -1543,6 +2057,7 @@ Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("b
             budget: budget,
             diet: "any",
             calories: 500,
+            baseServings: 2,
             ingredients: ingredients,
             instructions: text || "Follow your saved recipe instructions.",
             source: "Custom"
@@ -1558,7 +2073,8 @@ Return ONLY a JSON array of 3 objects with keys: "name", "cuisine", "budget" ("b
 
     function shareRecipe(planIndex) {
         const recipe = state.plan[planIndex].recipe;
-        const shareText = `${recipe.name}\nIngredients: ${recipe.ingredients.join(', ')}\nInstructions: ${recipe.instructions}`;
+        const ingNames = recipe.ingredients.map(i => formatIngredientChipText(i)).join(', ');
+        const shareText = `${recipe.name}\nIngredients: ${ingNames}\nInstructions: ${recipe.instructions}`;
         if (navigator.share) {
             navigator.share({ title: recipe.name, text: shareText }).catch(console.error);
         } else {
