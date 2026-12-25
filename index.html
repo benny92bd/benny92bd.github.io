@@ -679,7 +679,7 @@
 <div id="search-tab" class="content-section">
     <div class="card">
         <h3 style="margin-top:0; margin-bottom: 0.25rem;">Search Recipes, Cuisines &amp; Ingredients</h3>
-        <p class="helper-text">Search by dish name, cuisine (e.g. Italian, Thai, Mexican), or ingredients (e.g. chicken, garlic).</p>
+        <p class="helper-text">Search by dish name, cuisine (e.g. Italian, Thai, Mexican, Dessert), or ingredients (e.g. chicken, garlic).</p>
         <div class="controls">
             <input type="text" id="ingredientSearch" placeholder="Recipe, cuisine, or ingredients..." onkeyup="if(event.key==='Enter') searchRecipes()">
             <button class="btn" style="width: auto;" onclick="searchRecipes()">Search Vault</button>
@@ -690,8 +690,9 @@
             <button class="cuisine-chip-btn" onclick="quickSearchTerm('Indian')">🇮🇳 Indian</button>
             <button class="cuisine-chip-btn" onclick="quickSearchTerm('Thai')">🇹🇭 Thai</button>
             <button class="cuisine-chip-btn" onclick="quickSearchTerm('Mexican')">🇲🇽 Mexican</button>
-            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Chinese')">🇨🇳 Chinese</button>
-            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Mediterranean')">🫒 Mediterranean</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Asian')">🥢 Asian</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Dessert')">🍰 Dessert</button>
+            <button class="cuisine-chip-btn" onclick="quickSearchTerm('Breakfast')">🍳 Breakfast</button>
         </div>
         <div class="btn-row" style="margin-bottom: 0.75rem;">
             <button class="btn btn-ai" id="aiSearchBtn" onclick="generateRecipesFromSearch()">✨ Generate 3 AI / Online Ideas</button>
@@ -872,8 +873,281 @@
           instructions: "Boil new potatoes in salted water for 14–16 minutes until tender, drain, lightly crush with a fork, and toss with butter. Pat sea bass fillets dry, score skin lightly, and pan-fry skin-side down in oil for 4 minutes until crisp; flip for 1–2 minutes until opaque and serve over the potatoes." }
     ];
 
+    // --- EXTENDED HIGH-PROTEIN & COMFORT FOOD CATALOG ---
+    const EXTENDED_DISH_NAMES = [
+        "Chipotle Ranch Chicken Salad Wraps", "Pizza Rolls", "Crispy Protein Pumpkin Pie Turnovers",
+        "Random Plate of Deliciousness", "Nutter Butter Protein Dessert Cups", "Biscoff Protein Lava Brownies",
+        "Pepperoni Pizza Pop Tarts", "Spring Roll Salad with Low Cal Thai Peanut Dressing", "Cherry Garcia Protein Ice Cream",
+        "Spaghetti O’s & Meatballs", "XL Grinder Salad Wraps", "Crispy Apple Turnovers", "High Protein Mac & Cheese",
+        "OREO Blended Overnight Proats Cookie Dough", "Gochujang Ramen", "OREO Protein Dirt Cups", "Chicken Caesar Salad Wraps",
+        "Barbecue Chicken Chalupas", "Meal Prep Mini McGriddles", "Cosmic Brownie Blended Overnight Oats Protein Cookie Dough",
+        "WHOLE Plate Sour Candy Grapes", "Cottage Cheese 12” Cheese Pizza", "Cinnamon Toast Crunch Waffle Cereal Milk Protein Ice Cream",
+        "½ lb Double Cheeseburgers", "Triple Chocolate Brownie Protein Pizookie", "Breakfast Hot Pockets",
+        "Blueberry Cheesecake Protein Ice Cream", "12” Buffalo Chicken Pizza", "Protein Chocolate Chip Cookie Dough Dessert Pockets",
+        "Crispy Chicken Tender w/ Low Cal Garlic Parmesan Sauce", "Meal Prep Spicy Elotes Pasta Salad", "OREO Protein Lava Brownies",
+        "Pepperoni Pizza Pockets", "Reese’s Puff Cereal Milk Protein Ice Cream", "Queso Beef Chalupas",
+        "12” Cosmic Brownie Protein Dessert Pizza", "Buffalo Chicken Chalupas", "Crunch Bar Protein Ice Cream",
+        "Super Bowl Taco Sliders", "White Chocolate Raspberry XL Protein Breakfast Cookie", "Maple Buffalo Grated Egg Breakfast Burger",
+        "Fruity Pebble Mini Protein Cheesecakes", "Popcorn Chicken & Fries Meal", "Biscoff Protein Mousse",
+        "Bang Bang Egg Roll in a Bowl", "OREO Cereal Milk Protein Ice Cream", "Big As* Chicken Caesar Salad",
+        "PizzaDilla", "Protein Cookie Dough Jello Snack Bowls", "Chicken Tenders & Fries Meal",
+        "Cinnamon Toast Crunch Cereal Milk Protein Ice Cream", "Protein Tiramisu", "Freezer Breakfast Burritos",
+        "Baked Oatmeal Chocolate Chip Protein Cookie Skillet", "OREO Vegan Protein Frosty", "XL Triple Chocolate Protein Breakfast Cookies",
+        "Spicy Chicken Nuggets", "Crispy Taco Pockets", "Biscoff Protein Ice Cream", "Jalapeño Popper Hot Pockets",
+        "Thanksgiving Turkey Mac & Cheese Sliders", "Air Fryer OREO Protein Cheesecakes", "Air Fryer Protein Mac & Cheese",
+        "Breakfast Protein Brownie Bites", "Avocado Tuna Salad Open Face English Muffins", "Birthday Cake Batter Protein Ice Cream",
+        "Crispy Buffalo Chicken Pockets", "Homemade Pizza Bagel Bites", "Cosmic Brownie Uncrustable Protein Pop Tarts",
+        "Air Fryer Cheesy Garlic Breadsticks", "No Bake Protein Chocolate Chip Cookies", "Pumpkin Pie Protein Ice Cream",
+        "Homemade McDonalds Snack Wraps", "Banana Chocolate Chip Protein Muffins", "Crispy Mozzarella Sticks",
+        "Spicy THICCC McChickens", "Pumpkin Spice Protein Mini Cheesecakes", "WHOLE Pint Vanilla Ice Cream",
+        "Air Fryer Personal Pan Pizza", "Fruity Cereal Blondie", "45 Second Protein Lava Brownie",
+        "Turkey, Avocado & Cheese Hot Pockets", "Apple Pie Protein Ice Cream", "Orange Chicken Ramen",
+        "Soft & Chewy Protein Chocolate Chip Cookies", "XL McGriddle Crunch Wraps", "Biscoff Protein Cookie Dough",
+        "Coffee OREO Chip Protein Ice Cream", "Sticky Honey Sriracha Stir Fry Salad", "Cosmic Brownie Mini Protein Cheesecakes",
+        "Chicken Birria Ramen", "Cheesy Bolognese Crispy Potato Bake", "THICC Crispy Filet O Fish",
+        "Reese’s Protein Ice Cream", "Gochujang Chicken Burgers With Kimchi Bacon", "Blended Overnight Oats Fruity Pebble Protein Cookie Dough",
+        "Sausage, Egg & Cheese Breakfast Crunch Wraps", "Protein Reese’s Peanut Butter Cups", "Big Mac Chalupas",
+        "Egg Roll in a Bowl Ramen", "Red Velvet OREO Cheesecake Protein Ice Cream", "Protein Cookie Dough Snack Cones",
+        "Cheesy Garlic Breadsticks", "Chicken Tenders & The Easiest Fries Meal", "OREO Mini Protein Cheesecakes",
+        "Biscoff Mini Protein Cheesecakes", "Butterfinger Protein Ice Cream", "55g Protein Chocolate Chip Cookie Dough Protein Ice Cream",
+        "12” Chocolate Chip Cookie Dough Protein Dessert Pizza", "Garlic Parmesan Chicken Tenders", "Spicy Street Corn Pasta Salad",
+        "Strawberry Cheesecake Protein Ice Cream", "Chicken & Waffle Tenders", "Watermelon Italian Ice",
+        "Blackened Chicken Tender BLT Sliders", "Cosmic Brownie Protein Ice Cream", "Cinnamon Toast Crunch Cheesecake Protein Ice Cream",
+        "12” Classic Cheese Pizza", "Fruity Pebble Cereal Milk Protein Ice Cream", "Frosted Lemonade Protein Ice Cream",
+        "Asian Crunch Salad", "STACKED Grinder Sandwich", "WHOLE Pint Strawberry Sorbet",
+        "OREO Cookies & Cream Protein Ice Cream", "Greek Inspired Chicken Nuggets", "Meal Prep Breakfast Sandwiches",
+        "Crispy Bang Bang Shrimp Bites", "Fruity Pebble Protein Ice Cream Bars", "Brownie Baked Protein Oatmeal",
+        "12” Cheeseburger Pizza", "Crispy Waffle Hashbrowns", "Chipotle Ranch Chicken Salad Meal Prep",
+        "Peanut Butter Protein Cheesecake", "Protein Fried Oreos", "Protein Pecan Pie Cookie Dough Snowballs",
+        "Low Calorie KFC Popcorn Chicken", "Meal Prep Egg Roll in a Bowl Ramen", "Protein Cinnasticks",
+        "Flamin Hot Cheetos Chicken Nuggets", "Mixed Berry Protein Pop Tart Crumble", "Fruity Pebble Protein Mini Ice Cream Cakes",
+        "Cinnamon Toast Crunch Mini Protein Cheesecakes", "Meal Prep Elotes Inspired Mac & Cheese", "12” OREO Protein Dessert Pizza",
+        "Thiccc McChicken", "Mango Salsa Blackened Fish Tacos", "Grilled Cheese Uncrustables As Buns Burgers",
+        "Pepperoni Pizza Gameday Sliders", "XL Protein Chocolate Chip Breakfast Cookies", "12” Pepperoni Pizza",
+        "Frosted Strawberry Uncrustable Protein Pop Tarts", "Cauliflower Chicken Fried Rice", "Meal Prep Roasted Red Pepper Pasta Salad",
+        "Chocolate Chip Protein Pizookie", "Protein Crepe Cookie Dough Burrito", "Mini Protein Cheesecakes",
+        "Nashville Style Hot Honey Chicken Nuggets", "Meal Prep Spicy Elotes Chicken Salad", "No Bake Stuffed Protein Chocolate Chip Cookies",
+        "Meal Prep Surf & Turf Crunch Wraps", "Blended Overnight Proats Snickerdoodle Cheesecake Cookie Dough",
+        "Crispy SMASH Sweet Potatoes", "Beef & Broccoli Ramen Stir Fry", "Sticky Honey Sriracha Chicken Ramen Stir Fry",
+        "Crunch Bar Protein Cookie Dough", "Fruity Pebble Protein Dessert Pizza", "Buffalo Ranch Chicken Nuggets",
+        "Cinnamon Roll Protein Breakfast Brownie", "Ultimate Steak Sandwich", "Chicken Parmesan Sub",
+        "OREO Protein Frappuccino", "Crunchy Protein Sugar Cookie Bites", "Loaded Garlic Parmesan Sweet Potatoes",
+        "Triple Chocolate Protein Brownie Cookies", "Turkey, Ham & Cranberry Sliders", "Blueberry Personal Protein Cheesecakes",
+        "Crispy Chicken Nuggets", "Blended Overnight Proats Chocolate Chip Cookie Dough", "Chipotle Honey Mustard Big A*s Salad",
+        "OREO Protein Waffle Ice Cream Sandwiches", "One Pot Buffalo Chicken Mac & Cheese", "Homemade Cocoa Puffs Cereal",
+        "Carne Asada Loaded Fries", "Spring Roll Salad", "Protein Pumpkin Ice Cream Pie",
+        "Meal Prep Bang Bang Salmon Bites Bowl", "S’Mores Protein Donuts", "XL Chocolate PB Banana Protein Frozen Yogurt Cookie",
+        "Big As* Chicken BLT Salad", "Honey Mustard Pretzel Chicken Tenders", "Pumpkin Snickerdoodle Protein Cookies",
+        "XL Strawberry Birthday Cheesecake Protein Fluff Bowl", "Nashville Style Hot Honey Chicken Tenders",
+        "Buffalo Chicken Tender Pub Sub", "Chocolate Protein Donut Holes", "1 Carb Egg White Omelette Quesadilla",
+        "M&M 1/4lb Protein Cookies", "Chicken Caesar Salad", "Cheeseburger Sliders & Fries",
+        "NY Style Personal Protein Cheesecake", "Meal Prep Sticky Honey Sriracha Chicken Tenders", "Breakfast Egg White Omelet Patties",
+        "XL Frozen Yogurt Protein Cookie", "Shrimp Smash Burgers", "OREO Personal Protein Cheesecake",
+        "Jalapeño Popper Chicken Burritos", "Air Fryer Sourdough Pizza Toast", "Frosted Animal Cracker Protein Truffles",
+        "Protein Donut Holes", "Chicken SMASH Burger", "Reese’s Uncrustable Protein Pop Tarts",
+        "Everything Bagel Rice Cakes", "XL OREO Covered Strawberry Protein Fluff Bowl", "Protein Dessert Crunch Wraps",
+        "Protein Pumpkin Butter", "Jalapeño Honey Crispy Chicken Sandwich", "Buffalo Chicken Dip Gameday Sliders",
+        "Spaghetti Squash & Meatballs", "OREO Uncrustable Protein Pop Tarts", "Hard Shell Protein Brownie Batter Bowl",
+        "Garlic Naan Pizzas", "Crispy Sweet Potato Fries", "Garlic Naan Bread", "XL Spicy Big Mac Wraps",
+        "Protein French Toast Muffins", "Cauliflower Crust Supreme Pizza", "Candy Bar Protein Whipped Ice Cream",
+        "Meal Prep Chicken BLT Pasta Salad", "Apple Pie Protein Waffle Tacos", "Air Fryer Soft Pretzel Bites",
+        "Protein Cookie Dough Thin Crust Dessert Pizza", "Orange Creamsicle Protein Soft Serve", "Buffalo Chicken Loaded Fries",
+        "Grilled Pineapple Turkey Burgers", "OREO Protein Angel Food Cakes", "Garlic, Parmesan & Cheddar Ruffles Potato Chips",
+        "Personal Protein French Toast Casseroles", "Honey Mustard Chicken Tender Wraps", "Melted Ice Cream Protein Cookie Dough Cereal",
+        "Low Carb Broccoli Crust Pepperoni Pizza", "Frozen Sour Candy Grapes", "Cinnamon Brown Sugar Protein Pretzel Bites",
+        "Crispy Zucchini Fries", "Sausage, Egg Whites & Cheese Protein McGriddles", "Peanut Butter Cup Frozen Protein Rice Cakes",
+        "Bang Bang Popcorn Shrimp", "Triple Chocolate Protein Scones", "Chicken, Bacon, Ranch Lettuce Wraps",
+        "Chocolate Chip OREO Protein Cookie Ice Cream Sandwich", "Big Mac Salad", "Personal Frozen Strawberry Pies",
+        "Watermelon Pico Salad", "Protein Blueberry Scones", "Spicy Cajun Fries", "Personal OREO Protein Cake",
+        "Green Goddess Salad", "Protein Sugar Cookie Ice Cream Sandwiches", "Cheeseburger Chalupas",
+        "Spicy Tuna Avocado Melt", "Protein Brookie", "Everything Bagel Breakfast Crunch Wrap",
+        "Chicken, Rice & Veggies Burrito Bowl", "Thin Crust Pizza Cone Dippers", "Frosted Strawberry Protein Pop Tart Oatmeal",
+        "Chopped Cheese Loaded Fries", "Triple Berry Jam", "One Pot Protein Mac & Cheese", "Protein Blueberry Muffins",
+        "Strawberry Protein Mousse", "Buffalo Turkey Crunchy Cone Dippers", "3 Ingredient Crispy Hash Browns",
+        "Dairy Free Protein Brownies", "Pizza Bagel Bites", "Protein Cashew Butter", "Mini Protein Bagels",
+        "OREO Cheesecake Protein Dessert Pizza", "Protein Nutella", "Broccoli Frittata Pizza",
+        "Instant Pot Barbacoa Tacos", "Bacon, Egg White & Cheese Pita Breakfast Sandwich", "Chick Fil A Grilled Nuggets",
+        "3 Minute Air Fryer Protein Apple Crumble", "Crispy One Pan Breakfast Quesadilla", "Chocolate Chip Cookie Dough Protein Truffles",
+        "Cheesy Cauliflower Mashed Potatoes", "Protein Pecan Butter", "One Pan Spicy Tortilla Egg Wrap",
+        "Protein Angel Food Cakes", "Crispy Halibut Nuggets", "Personal Protein Birthday Cake", "Crispy Salmon Nuggets",
+        "OREO Protein Donuts", "OREO Cheesecake Protein Frosting", "Salmon Philly Joe", "Air Fryer Peanut Butter Protein Breakfast Brownie",
+        "Air Fryer Protein Breakfast Brownie", "Banana Protein Peanut Butter", "Everything Bagels", "Protein Berry Crumble",
+        "Grated Egg Avocado Toast", "Meatball Subs", "Shrimp Tostadas", "1 Minute OREO Protein Cookie Dough",
+        "1 Minute Chocolate Chip Protein Cookie Dough", "Egg Roll in a Bowl", "Protein Crepes", "Protein French Toast Sticks",
+        "Buffalo Chicken Sandwich", "Cinnamon Roll Protein Sweet Knots", "99/1 Lean Ground Turkey Nuggets",
+        "Apple Pie Protein Oatmeal", "Peanut Butter Blondie", "Strawberry Banana Protein Soft Serve",
+        "Protein Belgian Waffles", "Fluffy Big Plate Protein Pancakes", "CRUNCHY Oven Roasted Turkey Wrap",
+        "Soft and Fluffy Garlic Knots", "Chocolate Covered Banana Protein Soft Serve", "Waffle Maker Buffalo Chicken Crunch Wrap",
+        "PB&J Air Fryer Proats", "Juicy Air Fryer Chicken Breast", "8g Carbs Pizza Crust", "OREO Protein Truffles",
+        "Protein Pumpkin Pies", "Birthday Cake Batter Protein Frappuccino", "Crispy Oven Baked French Fries",
+        "Crispy Purple Sweet Potato Crinkle Cut Fries", "English Muffin Breakfast SMASH Burger",
+        "Roasted Red Pepper SMASH Turkey Burgers", "FDL Pepperoni Pizza", "Pumpkin Spice Protein Frappuccino",
+        "Pepperoni Pizza Baked Potato Toast", "Cheeseburger Baked Potato Boats", "Pumpkin Spice Protein Donut Holes",
+        "Buffalo Chicken Pockets", "Espresso Chocolate Fudge Sea Salt Protein Cookies", "Sweet Potato Bites",
+        "Brown Sugar Cinnamon Protein Pop Tart Oatmeal", "Baked Sour Cream & Cheddar Chicken Tenders",
+        "Deli Fresh Crunch Wrap Supreme", "Peanut Butter Oreo Protein Cookies", "Salted Caramel Protein Cookies",
+        "No Bake Protein Chocolate Cookie Dough Donut", "No Bake Protein OREO Cookie Dough Donuts",
+        "Hot Fudge Sundae Protein Pop Tarts", "Easy Crispy Potatoes", "CrunchWrap Supreme",
+        "No Bake OREO Protein Oatmeal Cookie Dough", "No Bake Protein Oatmeal Chocolate Chip Cookie Dough",
+        "Bacon, Egg and Cheese Breakfast Burrito", "Breakfast Wraps", "Red Velvet Protein Cookie Skillet Bars",
+        "Pepperoni Pizza 4x4 Crunch Wrap", "Crispy Waffle Hash Brown Breakfast Sandwich", "Sugar Cookie Cheesecake Protein Cookies",
+        "S’mores Protein Cookie Skillet Bars", "The Perfect Salmon Burger", "The Perfect Shrimp Burger", "Tortilla Pizza",
+        "Garlic Sea Salt Roasted Carrots", "Egg White Omelette Quesadilla", "Buffalo Chicken Wings", "Crispy Popcorn Shrimp",
+        "Flamin’ Hot Cheetos Mozzarella Sticks", "Air Fryer Pasta Chips", "Onion Rings", "Glazed Chocolate Protein Donut Holes",
+        "Air Fryer Chocolate Krispy Kreme Donuts", "Bacon Mac & Cheese Panini", "Buffalo Chicken Tender Panini",
+        "Pepperoni Pizza Panini", "Oven Roasted Turkey Avocado Panini", "Reese’s Protein Cookie Skillet",
+        "Smash Brussel Sprouts", "Reese’s Protein Pop Tart Oatmeal", "Everything Bagel Pizza", "Grilled Chicken Fajitas",
+        "Birthday Cake Batter Protein Cinnamon Rolls", "Red Velvet Protein Cinnamon Rolls", "Protein Cinnamon Rolls",
+        "Crispy Flatbread Pizza", "Buffalo Cauliflower Boneless Wings", "Pita Pizza", "Protein Churro Cheesecake Dip",
+        "Protein Brownie Batter", "Buffalo Mozzarella Sticks", "M&M Air Fryer Protein Skillet Cookie",
+        "Edible Protein Chocolate Chip Cookie Dough", "Funfetti Protein Blondies", "Pepperoni Pizza Hot Pockets",
+        "PB + Banana + Choco Chip + Honey 4x4 Crunch Wrap", "Blueberry Protein Muffins", "Protein PB&J",
+        "Pepperoni Pizza Fries", "Pumpkin Spice Protein Cheesecake", "Sausage, Egg & Cheese McGriddles",
+        "Protein Toaster Waffles", "Chocolate Peanut Butter Swirl Protein Oatmeal", "Crinkle Cut French Fries",
+        "English Muffin Pizzas", "Tomato Basil Pizza", "Pepperoni Pizza", "Air Fryer Grilled Cheese as Buns Burger",
+        "PB M&M Cookie Protein Oatmeal", "Funfetti Cake Batter Protein Oatmeal", "Dark Chocolate Sea Salt Protein Oatmeal",
+        "The Classic 1/2 lb Cheeseburger", "Personal Sweet Potato Casserole", "White Chocolate Pumpkin Pie Protein Muffins",
+        "Spicy Chicken Sandwich", "Tortilla Chips & Dip", "Corn Dogs", "Fried Mac & Cheese Balls",
+        "Protein Sugar Cookie Skillet", "Jumbo Soft Pretzels", "Protein Peanut Butter Overload Cookie Skillet",
+        "Air Fryer Low Carb Pizza", "Meal Prep Frozen Protein Pancakes", "Bacon, Egg White & Cheese Omelette Crunch Wrap",
+        "Air Fryer Mac & Cheese", "Vegan Air Fryer Mac & Cheese", "New Protein Sugar Cookies", "Salmon Fish Sticks",
+        "Churro Cheesecake Protein Cupcakes", "Red Velvet Cheesecake Protein Cupcakes", "Oreo Cheesecake Protein Cupcakes",
+        "White Chocolate Strawberry Protein Frosty", "Cinnamon Toast Crunch Protein Frosty", "Oreo Protein Frosty",
+        "Funfetti Protein Frosty", "Red Velvet Protein Cake", "Butterfinger Lovers Protein Cake",
+        "Frosted Animal Cracker Cake", "Pumpkin Pie Protein Blondie", "Funfetti Blondie", "Red Velvet Brownie",
+        "Slutty Brownie", "S’mores Brownie", "Cosmic Brownie", "Classic Fudge Brownie", "Snickerdoodle Cookies",
+        "Red Velvet Protein Cookies", "Protein Peanut Butter Overload Cookies", "Protein Cosmic Brownie Cookies",
+        "Classic Chocolate Chip Protein Cookies", "Funfetti Protein Cupcakes", "Buffalo Chicken Tenders",
+        "Brown Sugar Cinnamon Pretzel Sticks", "Protein Banana Nut Muffins", "Protein Chocolate Chip Cookie Dough Taquitos",
+        "Meal Prep Frozen Protein Toaster Waffles", "Air Fryer Breakfast Burger", "English Muffin Pizza",
+        "S’mores Protein Dessert Pizza", "Fruity Pebbles Pizza", "Protein Pumpkin Pizza", "Vegan Pizza",
+        "Frosted Cinnamon Roll Protein Dessert Pizza", "Homemade Frozen Pizza", "Mac & Cheese Stuffed Pizza",
+        "Breakfast Pizza", "Crumpet Pizza", "Air Fryer Pizza", "Personal Pan Tortilla Pizzas",
+        "Rice Cake Pizza", "Meatball Marinara Pizza", "Funfetti Dessert Pizza", "XL Sheetpan Everything Bagel Pizza",
+        "Oreo Cheesecake Protein Belgian Waffles", "Hot Dog Meal Recipe", "Raspberry Protein Pop Tart",
+        "Protein Pancakes", "XL Buffalo Chicken Wrap", "Frosted Cinnamon Roll Protein Cupcakes",
+        "Barbecue Chicken Pizza", "PB&J Stuffed French Toast Sticks", "Birthday Cake Milkshake",
+        "Oreo Milkshake", "Cinnamon Toast Crunch Milkshake", "Buffalo Chicken Breakfast Tacos",
+        "Chocolate Chip Banana Bread Jumbo Protein Muffins", "Gingerbread Cinnamon Roll Protein Donuts",
+        "Protein Chocolate Chip Banana Bread", "Sesame Seed Cheeseburger Wrap", "Cheesy Garlic Waffle Breadsticks",
+        "Protein Cinnamon Roll Cookie Butter Dip", "Oreo Brownie Protein Cookie Butter Dip", "Oreo Stuffed French Toast Sticks",
+        "Oreo Protein Waffle Tacos", "Turkey Bacon, Eggs and Waffles with Strawberry Jam",
+        "Protein Cookie Butter Cinnamon Roll Oats", "Apple Pie Protein Dessert Pizza", "Low Carb Pumpkin Pie",
+        "Protein Chocolate Chip Cookie Butter Pie", "No Bake Sugar Cookie Butter Protein Bar", "Homemade Flatbread",
+        "Grilled Chicken Sandwich", "Air Fryer Waffle Pizza", "Deep Dish Everything Bagel Pizza",
+        "Buffalo Chicken Pizza", "Quad Cheeseburger Crunch Wrap", "Turkey, Guac & Cheese Crunch Wrap",
+        "Ham, Spinach Dip & Cheese Crunch Wrap"
+    ];
+
+    function buildRecipeFromTitle(title, idx) {
+        const t = title.toLowerCase();
+        const isDessert = /brownie|cookie|cake|ice cream|frosty|donut|muffin|cheesecake|pizookie|scone|blondie|pie|mousse|tiramisu|truffle|dessert|pop tart|proats|oats|oatmeal|fluff|cinnamon roll|soft serve|milkshake|frappuccino|candy|grapes|sorbet|italian ice|crepe|jam|nutella|butter|spread/.test(t);
+        const isPizza = /pizza|calzone|bagel bite|pizzadilla|flatbread|breadstick|garlic knot/.test(t);
+        const isWrap = /wrap|crunch wrap|burrito|chalupa|taco|quesadilla|tostada|pocket|hot pocket|slider|sub|sandwich|panini|burger|mcgriddle/.test(t);
+        const isRamenOrBowl = /ramen|bowl|salad|fried rice|pasta|mac|spaghetti|chili|curry/.test(t);
+        const isBreakfast = /breakfast|egg|pancake|waffle|french toast|hash ?brown|bagel|oatmeal|proats|mcgriddle/.test(t);
+        const isAirFryer = /air fryer|crispy|nugget|tender|fries|wings|mozzarella stick|popcorn|onion ring/.test(t);
+
+        let cuisine = "American";
+        if (isPizza || /carbonara|parmesan|spaghetti|bolognese|italian|tiramisu|gnocchi/.test(t)) cuisine = "Italian";
+        else if (/taco|chalupa|burrito|quesadilla|elote|birria|fajita|tostada|carne asada|barbacoa/.test(t)) cuisine = "Mexican";
+        else if (/ramen|gochujang|thai|bang bang|orange chicken|asian|spring roll|egg roll|stir fry|fried rice|kimchi/.test(t)) cuisine = "Asian";
+        else if (/greek|mediterranean/.test(t)) cuisine = "Mediterranean";
+        else if (isDessert) cuisine = "Dessert";
+        else if (isBreakfast) cuisine = "Breakfast";
+
+        const isLazy = /1 minute|45 second|3 minute|no bake|overnight|wrap|salad|toast|bagel|quesadilla|mug|shake|frosty|rice cake/.test(t) || !(/slow|baked|roast|sheetpan|deep dish|stuffed/.test(t));
+        const budget = /steak|salmon|shrimp|halibut|ribeye|surf & turf|burrata/.test(t) ? "treat" : (/oats|egg|tuna|rice|pasta|potato|bean|ramen|toast|wrap/.test(t) ? "broke" : "normal");
+        const diet = /vegan|dairy free/.test(t) ? "vegan" : (isDessert || /cheese|veggie|cauliflower|broccoli/.test(t) && !/chicken|beef|turkey|bacon|sausage|pork|salmon|shrimp|tuna|pepperoni|ham|lamb|halibut/.test(t) ? "vegetarian" : "any");
+
+        let calories = isDessert ? 360 : (isPizza ? 540 : (isWrap ? 460 : (isRamenOrBowl ? 490 : 450)));
+        let ingredients = [];
+        let instructions = "";
+
+        if (isDessert) {
+            ingredients = [
+                { name: "protein powder (vanilla/chocolate to match)", qty: 30, unit: "g" },
+                { name: "oat flour or almond flour", qty: 40, unit: "g" },
+                { name: "Greek yoghurt or cottage cheese", qty: 100, unit: "g" },
+                { name: "milk of choice", qty: 60, unit: "ml" },
+                { name: "zero-cal sweetener or honey", qty: 15, unit: "g" },
+                { name: "flavour mix-ins / toppings to match dish", qty: 30, unit: "g" }
+            ];
+            instructions = /ice cream|frosty|soft serve|milkshake|sorbet|frozen/.test(t)
+                ? `Blend protein powder, Greek yoghurt, milk, sweetener, and flavour mix-ins until completely smooth. Freeze in a tub (or churn in a Ninja Creami/blender) until scoopable, then top and serve.`
+                : `Whisk together protein powder, oat flour, yoghurt, milk, and sweetener in a bowl until a thick batter forms. Fold in flavour mix-ins, then bake or air-fry at 180°C (350°F) for 8–12 minutes (or chill if no-bake) and serve.`;
+        } else if (isPizza) {
+            ingredients = [
+                { name: "low-cal flatbread, dough, or base", qty: 120, unit: "g" },
+                { name: "marinara or pizza sauce", qty: 60, unit: "ml" },
+                { name: "light shredded mozzarella", qty: 75, unit: "g" },
+                { name: "protein / pizza toppings to match dish", qty: 60, unit: "g" }
+            ];
+            instructions = `Preheat oven or air fryer to 200°C (400°F). Spread sauce evenly over your pizza base, scatter with mozzarella and toppings, and bake 8–12 minutes until the crust is crisp and cheese is bubbling.`;
+        } else if (isWrap) {
+            ingredients = [
+                { name: "high-protein wrap, bun, or tortilla", qty: 2, unit: "whole" },
+                { name: "lean protein (chicken, beef, turkey, or egg)", qty: 180, unit: "g" },
+                { name: "reduced-fat cheese", qty: 40, unit: "g" },
+                { name: "crunchy salad / slaw / veg", qty: 80, unit: "g" },
+                { name: "sauce / dressing to match dish", qty: 30, unit: "ml" }
+            ];
+            instructions = `Cook or warm your seasoned protein in a skillet or air fryer until hot through. Layer into your wrap, pocket, or bun with cheese, crunchy veg, and sauce. Toast seam-side down in a hot pan for 2 minutes until golden and sealed.`;
+        } else if (isRamenOrBowl) {
+            ingredients = [
+                { name: "noodles, rice, pasta, or salad base", qty: 160, unit: "g" },
+                { name: "lean protein to match dish", qty: 180, unit: "g" },
+                { name: "mixed veggies", qty: 120, unit: "g" },
+                { name: "sauce / broth / dressing", qty: 60, unit: "ml" }
+            ];
+            instructions = `Cook the noodles, rice, or pasta according to pack instructions (or prep a crisp salad base). Sear the protein and toss with mixed veggies and sauce until glossy and piping hot, then combine in a bowl and serve.`;
+        } else if (isAirFryer) {
+            ingredients = [
+                { name: "main protein or veg to crisp", qty: 260, unit: "g" },
+                { name: "seasoned crumb / coating", qty: 45, unit: "g" },
+                { name: "egg white or light oil spray", qty: 30, unit: "ml" },
+                { name: "dipping sauce", qty: 30, unit: "ml" }
+            ];
+            instructions = `Preheat air fryer to 200°C (400°F). Cut into bite-size pieces or strips, coat in egg white/oil spray then seasoned crumb, and air-fry for 10–14 minutes (shaking halfway) until deeply golden and crispy. Serve hot with dipping sauce.`;
+        } else {
+            ingredients = [
+                { name: "main protein / base", qty: 200, unit: "g" },
+                { name: "carb / side base", qty: 150, unit: "g" },
+                { name: "veggies / toppings", qty: 100, unit: "g" },
+                { name: "sauce / seasoning", qty: 30, unit: "ml" }
+            ];
+            instructions = `Prep and season the main ingredients to match ${title}. Cook in a pan, oven, or air fryer at 190°C (375°F) until cooked through and golden, then plate up with sauce and toppings.`;
+        }
+
+        return {
+            id: 5000 + idx,
+            name: title,
+            cuisine,
+            effort: isLazy ? "lazy" : "extra",
+            budget,
+            diet,
+            calories,
+            baseServings: 2,
+            ingredients,
+            instructions,
+            source: "Catalog"
+        };
+    }
+
+    (function appendExtendedCatalog() {
+        const existingNames = new Set(RECIPE_VAULT.map(r => r.name.toLowerCase().trim()));
+        let nextIdx = 1;
+        EXTENDED_DISH_NAMES.forEach(name => {
+            const key = name.toLowerCase().trim();
+            if (!existingNames.has(key)) {
+                existingNames.add(key);
+                RECIPE_VAULT.push(buildRecipeFromTitle(name, nextIdx++));
+            }
+        });
+    })();
+
     const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    const STORAGE_KEY = "lazychef_state_v5";
+    const STORAGE_KEY = "lazychef_state_v6";
 
     let state = {
         activeTab: 'plan',
@@ -889,7 +1163,7 @@
         swipeIndex: 0,
         importedRecipes: [],
         apiKey: '',
-        unitSystem: 'metric', // 'metric' | 'imperial'
+        unitSystem: 'metric',
         detailServings: 2,
         activeDetailRecipe: null
     };
@@ -1178,7 +1452,6 @@
             return `${rounded}${unitLabel} ${ing.name}`;
         }
 
-        // Metric display
         const roundedMetric = unit === 'whole'
             ? Math.max(1, Math.round(rawQty))
             : (rawQty >= 10 ? Math.round(rawQty) : Math.round(rawQty * 10) / 10);
@@ -1202,7 +1475,6 @@
             });
         }
 
-        // Split into clear numbered steps on sentence boundaries
         const rawSteps = processed
             .split(/(?<=[.!?])\s+(?=[A-Z])/)
             .map(s => s.trim())
@@ -1554,7 +1826,7 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
         container.innerHTML = '';
 
         if (state.plan.length === 0) {
-            container.innerHTML = '<div class="card" style="text-align:center; color: var(--text-muted);">Tap <strong>Do Everything For Me</strong> or <strong>✨ AI / Online Plan</strong> above to build your 3, 5, or 7 day plan.</div>';
+            container.innerHTML = `<div class="card" style="text-align:center; color: var(--text-muted);">Loaded <strong>${RECIPE_VAULT.length}</strong> recipes ready to go. Tap <strong>Do Everything For Me</strong> or <strong>✨ AI / Online Plan</strong> above to build your 3, 5, or 7 day plan.</div>`;
             return;
         }
 
@@ -1761,7 +2033,7 @@ Return ONLY a JSON object with keys: "name", "cuisine", "diet", "calories" (numb
             return;
         }
 
-        recipes.forEach(r => {
+        recipes.slice(0, 40).forEach(r => {
             const cuisineBadge = r.cuisine ? `<span class="cuisine-badge">${r.cuisine}</span>` : '';
             const sourceBadge = r.source ? `<span class="source-badge">${r.source}</span>` : '';
             const card = document.createElement('div');
